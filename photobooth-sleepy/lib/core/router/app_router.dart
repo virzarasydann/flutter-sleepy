@@ -7,6 +7,13 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/session_provider.dart';
 import '../../features/auth/presentation/splash_screen.dart';
+import '../../features/public/presentation/about_screen.dart';
+import '../../features/public/presentation/home_screen.dart';
+import '../../features/public/presentation/package_screen.dart';
+import '../../features/share/presentation/shared_result_screen.dart';
+import '../../features/templates/domain/template.dart';
+import '../../features/templates/presentation/template_catalog_screen.dart';
+import '../../features/templates/presentation/template_preview_screen.dart';
 import '../../shared/widgets/app_shell.dart';
 import '../auth/role.dart';
 import 'route_paths.dart';
@@ -74,12 +81,7 @@ String? guardRedirect(SessionState session, Uri uri) {
 
 // Judul layar sementara. Tiap task berikutnya mengganti layar ini dengan layar asli.
 const _pendingScreens = <String, String>{
-  RoutePaths.home: 'photobooth-sleepy',
-  RoutePaths.about: 'Tentang',
-  RoutePaths.packages: 'Paket',
-  RoutePaths.templates: 'Katalog Template',
   RoutePaths.photobooth: 'Photobooth',
-  RoutePaths.sharedResult: 'Hasil Foto',
   RoutePaths.gallery: 'Galeri',
   RoutePaths.editor: 'Editor Template',
   RoutePaths.myTemplates: 'Template Saya',
@@ -112,6 +114,31 @@ GoRouter createAppRouter({
             builder: (context, state) => LoginScreen(notice: state.uri.queryParameters['pesan']),
           ),
           GoRoute(path: RoutePaths.register, builder: (context, state) => const RegisterScreen()),
+          GoRoute(path: RoutePaths.home, builder: (context, state) => const HomeScreen()),
+          GoRoute(path: RoutePaths.about, builder: (context, state) => const AboutScreen()),
+          GoRoute(path: RoutePaths.packages, builder: (context, state) => const PackageScreen()),
+          GoRoute(
+            path: RoutePaths.templates,
+            builder: (context, state) => const TemplateCatalogScreen(),
+            routes: [
+              // Anak route katalog supaya tombol kembali di pratinjau kembali ke katalog.
+              GoRoute(
+                path: ':id',
+                builder: (context, state) => TemplatePreviewScreen(
+                  templateId: state.pathParameters['id']!,
+                  initial: switch (state.extra) {
+                    PhotoboothTemplate template => template,
+                    _ => null,
+                  },
+                ),
+              ),
+            ],
+          ),
+          // Deep link dari QR web: https://prithalize.my.id/hasil/<token>.
+          GoRoute(
+            path: RoutePaths.sharedResult,
+            builder: (context, state) => SharedResultScreen(token: state.pathParameters['token']!),
+          ),
           for (final screen in _pendingScreens.entries)
             GoRoute(
               path: screen.key,
