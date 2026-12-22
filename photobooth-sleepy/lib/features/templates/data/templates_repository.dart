@@ -37,6 +37,18 @@ class TemplatesRepository {
     return PhotoboothTemplate.fromJson(requireMap(body));
   }
 
+  /// Ubah status atau akses saja, seperti pilihan langsung di tabel template web.
+  Future<PhotoboothTemplate> updateSettings(String id, {TemplateStatus? status, TemplateAccess? accessLevel}) async {
+    final body = await _api.patch(
+      '/templates/${Uri.encodeComponent(id)}',
+      data: FormData.fromMap({
+        if (status != null) 'status': status.name,
+        if (accessLevel != null) 'accessLevel': accessLevel.name,
+      }),
+    );
+    return PhotoboothTemplate.fromJson(requireMap(body));
+  }
+
   Future<void> delete(String id) => _api.delete('/templates/${Uri.encodeComponent(id)}');
 
   Future<List<PhotoboothTemplate>> _list(String path) async {
