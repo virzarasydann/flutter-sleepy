@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
+import '../../features/auth/presentation/session_provider.dart';
+import '../../features/auth/presentation/splash_screen.dart';
+import '../../shared/widgets/app_shell.dart';
 import '../auth/role.dart';
 import 'route_paths.dart';
 
@@ -40,11 +45,29 @@ RouteAccess accessFor(String path) {
   return RouteAccess.public;
 }
 
-/// Mengembalikan path tujuan redirect, atau null bila boleh lanjut.
-String? guardRedirect(Role role, String path) {
+const _expiredLogin = '${RoutePaths.login}?pesan=sesi-berakhir';
+
+/// Mengembalikan lokasi tujuan redirect, atau null bila boleh lanjut.
+String? guardRedirect(SessionState session, Uri uri) {
+  final path = uri.path;
+
+  // Selama token diperiksa, tahan di splash dan ingat tujuan awal (misal deep link).
+  if (session.isRestoring) {
+    if (path == RoutePaths.splash) return null;
+    return Uri(path: RoutePaths.splash, queryParameters: {'from': uri.toString()}).toString();
+  }
+  if (path == RoutePaths.splash) {
+    if (session.expired) return _expiredLogin;
+    final from = uri.queryParameters['from'];
+    // Membuka aplikasi tanpa tujuan khusus langsung ke home role.
+    final noTarget = from == null || from.isEmpty || from == RoutePaths.home || from.startsWith(RoutePaths.splash);
+    return noTarget ? session.role.homePath : from;
+  }
+
+  final role = session.role;
   final access = accessFor(path);
   if (access.guestOnly && role.isLoggedIn) return role.homePath;
-  if (access.requiresAuth && !role.isLoggedIn) return RoutePaths.login;
+  if (access.requiresAuth && !role.isLoggedIn) return session.expired ? _expiredLogin : RoutePaths.login;
   if (access.roles.isNotEmpty && !access.roles.contains(role)) return role.homePath;
   return null;
 }
@@ -57,8 +80,6 @@ const _pendingScreens = <String, String>{
   RoutePaths.templates: 'Katalog Template',
   RoutePaths.photobooth: 'Photobooth',
   RoutePaths.sharedResult: 'Hasil Foto',
-  RoutePaths.login: 'Masuk',
-  RoutePaths.register: 'Daftar',
   RoutePaths.gallery: 'Galeri',
   RoutePaths.editor: 'Editor Template',
   RoutePaths.myTemplates: 'Template Saya',
@@ -71,37 +92,48 @@ const _pendingScreens = <String, String>{
   RoutePaths.historyLog: 'Riwayat Log AI',
 };
 
-/// Membuat router. [role] adalah role aktif; setiap kali berubah (login, logout,
-/// sesi berakhir) guard dijalankan ulang untuk halaman yang sedang terbuka.
+/// Membuat router. [session] adalah sesi aktif; setiap kali berubah (login, logout,
+/// sesi berakhir, pemulihan selesai) guard dijalankan ulang untuk halaman yang terbuka.
 GoRouter createAppRouter({
-  required ValueListenable<Role> role,
+  required ValueListenable<SessionState> session,
   String initialLocation = RoutePaths.home,
 }) {
   return GoRouter(
     initialLocation: initialLocation,
-    refreshListenable: role,
-    redirect: (context, state) => guardRedirect(role.value, state.uri.path),
+    refreshListenable: session,
+    redirect: (context, state) => guardRedirect(session.value, state.uri),
     routes: [
-      for (final screen in _pendingScreens.entries)
-        GoRoute(
-          path: screen.key,
-          builder: (context, state) => _PendingScreen(title: screen.value),
-        ),
+      GoRoute(path: RoutePaths.splash, builder: (context, state) => const SplashScreen()),
+      ShellRoute(
+        builder: (context, state, child) => AppShell(location: state.uri.path, child: child),
+        routes: [
+          GoRoute(
+            path: RoutePaths.login,
+            builder: (context, state) => LoginScreen(notice: state.uri.queryParameters['pesan']),
+          ),
+          GoRoute(path: RoutePaths.register, builder: (context, state) => const RegisterScreen()),
+          for (final screen in _pendingScreens.entries)
+            GoRoute(
+              path: screen.key,
+              builder: (context, state) => _PendingScreen(title: screen.value),
+            ),
+        ],
+      ),
     ],
     errorBuilder: (context, state) => const _PendingScreen(title: 'Halaman tidak ditemukan'),
   );
 }
 
-/// Role aktif. Sementara selalu guest; Task 3 menghubungkannya ke sesi login.
-final currentRoleProvider = Provider<ValueNotifier<Role>>((ref) {
-  final role = ValueNotifier(Role.guest);
-  ref.onDispose(role.dispose);
-  return role;
-});
-
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final router = createAppRouter(role: ref.watch(currentRoleProvider));
-  ref.onDispose(router.dispose);
+  // Jembatan Riverpod ke go_router: router mendengarkan ValueNotifier ini.
+  final session = ValueNotifier(ref.read(sessionProvider));
+  ref.listen(sessionProvider, (previous, next) => session.value = next);
+
+  final router = createAppRouter(session: session);
+  ref.onDispose(() {
+    router.dispose();
+    session.dispose();
+  });
   return router;
 });
 
