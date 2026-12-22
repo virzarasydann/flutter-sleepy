@@ -14,7 +14,8 @@ class AiLog {
     return AiLog(
       id: readString(json['id']),
       prompt: readString(json['prompt']),
-      responses: readString(json['responses']),
+      // Kontrak backend memakai `responses`, halaman web membaca `response`; terima keduanya.
+      responses: readString(json['responses'] ?? json['response']),
       // Nama field pemilik belum terlihat dari web; terima beberapa kemungkinan.
       userId: readStringOrNull(json['idUsers'] ?? json['idUser'] ?? json['userId']),
       createdAt: readDateTime(json['createdAt']),

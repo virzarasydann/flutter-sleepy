@@ -21,12 +21,19 @@ class AdminRepository {
 
   Future<List<MenuItem>> menus() => _list('/menus', MenuItem.fromJson);
 
-  Future<MenuItem> createMenu(MenuItem menu) async {
-    return MenuItem.fromJson(requireMap(await _api.post('/menus', data: menu.toJson())));
+  /// Menu baru. Role dihubungkan terpisah lewat [setMenuRoles], sama seperti web.
+  Future<MenuItem> createMenu(String code, MenuInput input) async {
+    final body = await _api.post('/menus', data: {'code': code, ...input.toJson()});
+    return MenuItem.fromJson(requireMap(body));
   }
 
-  Future<MenuItem> updateMenu(String id, MenuItem menu) async {
-    return MenuItem.fromJson(requireMap(await _api.patch(_path('/menus', id), data: menu.toJson())));
+  /// Ubah menu. Kode tidak ikut dikirim karena dikunci setelah dibuat.
+  Future<MenuItem> updateMenu(String id, MenuInput input) async {
+    return MenuItem.fromJson(requireMap(await _api.patch(_path('/menus', id), data: input.toJson())));
+  }
+
+  Future<MenuItem> setMenuActive(String id, bool isActive) async {
+    return MenuItem.fromJson(requireMap(await _api.patch(_path('/menus', id), data: {'isActive': isActive})));
   }
 
   Future<MenuItem> setMenuRoles(String id, List<String> roleIds) async {
@@ -111,6 +118,45 @@ class AdminRepository {
   }
 
   String _path(String base, String id) => '$base/${Uri.encodeComponent(id)}';
+}
+
+/// Isi form menu yang dikirim ke `POST/PATCH /menus`, sama dengan body editor web.
+class MenuInput {
+  const MenuInput({
+    required this.label,
+    required this.path,
+    required this.icon,
+    required this.section,
+    required this.sortOrder,
+    this.badgeText = '',
+    this.badgeVariant = '',
+    this.isActive = true,
+  });
+
+  final String label;
+  final String path;
+  final String icon;
+  final MenuSection section;
+  final int sortOrder;
+  final String badgeText;
+  final String badgeVariant;
+  final bool isActive;
+
+  // Badge kosong dikirim null; varian hanya berarti bila badge ada.
+  Map<String, dynamic> toJson() {
+    final badge = badgeText.trim();
+    final variant = badgeVariant.trim();
+    return {
+      'label': label.trim(),
+      'path': path,
+      'icon': icon,
+      'section': section.name,
+      'sortOrder': sortOrder,
+      'badgeText': badge.isEmpty ? null : badge,
+      'badgeVariant': badge.isEmpty || variant.isEmpty ? null : variant,
+      'isActive': isActive,
+    };
+  }
 }
 
 final adminRepositoryProvider = Provider<AdminRepository>(

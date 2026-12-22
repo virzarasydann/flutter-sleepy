@@ -51,19 +51,4 @@ class MenuItem {
   final List<String> activePaths;
   final bool isActive;
   final List<String> roleIds;
-
-  /// Body JSON untuk POST/PATCH `/menus`, tanpa id.
-  Map<String, dynamic> toJson() => {
-        'code': code,
-        'label': label,
-        'path': path,
-        'icon': icon,
-        'section': section.name,
-        'sortOrder': sortOrder,
-        'badgeText': badgeText ?? '',
-        'badgeVariant': badgeVariant ?? '',
-        'activePaths': activePaths,
-        'isActive': isActive,
-        'roleIds': roleIds,
-      };
 }

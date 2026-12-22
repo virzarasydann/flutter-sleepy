@@ -8,6 +8,7 @@ import 'package:photobooth_sleepy/features/auth/domain/app_user.dart';
 import 'package:photobooth_sleepy/features/auth/presentation/session_provider.dart';
 import 'package:photobooth_sleepy/features/gallery/presentation/gallery_screen.dart';
 import 'package:photobooth_sleepy/features/photobooth/data/photo_camera.dart';
+import 'package:photobooth_sleepy/features/super_admin/presentation/super_admin_providers.dart';
 import 'package:photobooth_sleepy/features/templates/presentation/templates_provider.dart';
 import 'package:photobooth_sleepy/shared/widgets/app_shell.dart';
 
@@ -45,6 +46,9 @@ void main() {
         // Home User/Admin adalah photobooth: kamera dan katalog diganti versi palsu.
         templatesProvider.overrideWith((ref) async => []),
         galleryPhotosProvider.overrideWith((ref) async => []),
+        // Layar Super Admin memuat data; test guard tidak boleh menghubungi server.
+        usersProvider.overrideWith((ref) async => []),
+        rolesProvider.overrideWith((ref) async => []),
         photoCameraFactoryProvider.overrideWithValue(FakePhotoCamera.new),
       ],
       child: MaterialApp.router(routerConfig: router),
