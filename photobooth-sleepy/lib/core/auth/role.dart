@@ -14,6 +14,14 @@ enum Role {
 
   bool get isLoggedIn => this != Role.guest;
 
+  /// Nama role untuk ditampilkan, sama dengan label di web.
+  String get label => switch (this) {
+        Role.guest => 'Tamu',
+        Role.user => 'Member Studio',
+        Role.admin => 'Administrator',
+        Role.superAdmin => 'Super Admin',
+      };
+
   /// Tujuan home per role, meniru ROLE_HOME di web.
   String get homePath => switch (this) {
         Role.guest => RoutePaths.home,

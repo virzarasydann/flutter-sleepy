@@ -1,5 +1,8 @@
 /// Path route mobile. Path menu web dari `GET /menus/me` dipetakan ke sini di Task 3.
 abstract final class RoutePaths {
+  /// Layar sementara selama sesi tersimpan dipulihkan lewat `GET /auth/me`.
+  static const splash = '/splash';
+
   // Publik
   static const home = '/';
   static const about = '/about';
