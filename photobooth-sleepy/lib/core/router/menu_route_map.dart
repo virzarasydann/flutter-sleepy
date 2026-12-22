@@ -32,17 +32,20 @@ String? mobileRouteForWebPath(String webPath) {
   return _webPathToRoute[path];
 }
 
-/// Ikon menu dari backend (nilai yang dipakai form menu di web) ke Material Icons.
+/// Ikon menu dari backend ke Material Icons, mengikuti `menuIcons` di SideBar web
+/// (spesifikasi desain Bab 5.5.a).
 IconData iconForMenu(String icon) {
   return switch (icon) {
     'camera' => Icons.photo_camera_outlined,
-    'galeri' => Icons.photo_library_outlined,
-    'paket' => Icons.sell_outlined,
-    'editor' => Icons.edit_square,
-    'akun' => Icons.manage_accounts_outlined,
-    'role' => Icons.admin_panel_settings_outlined,
-    'riwayat' => Icons.history,
-    _ => Icons.menu,
+    'galeri' => Icons.photo_outlined,
+    'editor' => Icons.layers_outlined,
+    'paket' => Icons.inventory_2_outlined,
+    'akun' => Icons.group_outlined,
+    'role' => Icons.key_outlined,
+    'riwayat' => Icons.schedule,
+    'menu' => Icons.menu,
+    // Ikon cadangan web untuk kunci yang tidak dikenal (squares-2x2).
+    _ => Icons.grid_view_outlined,
   };
 }
 
@@ -54,6 +57,7 @@ class NavItem {
     required this.icon,
     this.section = MenuSection.utama,
     this.badgeText,
+    this.badgeVariant,
   });
 
   final String route;
@@ -61,6 +65,9 @@ class NavItem {
   final IconData icon;
   final MenuSection section;
   final String? badgeText;
+
+  /// Varian badge dari backend, misal `vip`.
+  final String? badgeVariant;
 }
 
 /// Mengubah menu backend menjadi item navigasi mobile.
@@ -89,6 +96,7 @@ List<NavItem> navItemsFromMenus(List<MenuItem> menus) {
       icon: iconForMenu(menu.icon),
       section: menu.section,
       badgeText: menu.badgeText,
+      badgeVariant: menu.badgeVariant,
     ));
   }
   return items;

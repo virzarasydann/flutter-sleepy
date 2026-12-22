@@ -352,7 +352,8 @@ void main() {
     await tap(tester, find.byKey(const Key('template-menu-t2')));
     expect(find.text('Hapus'), findsNothing);
     expect(find.text('Jadikan Draft'), findsNothing);
-    await tester.tapAt(const Offset(5, 5));
+    // Ketuk di luar menu, di area isi halaman (di bawah header 48 px shell).
+    await tester.tapAt(const Offset(5, 400));
     await tester.pumpAndSettle();
 
     await tap(tester, find.byKey(const Key('template-menu-t1')));

@@ -72,21 +72,17 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Lisensi font OFL, ditampilkan di halaman lisensi aplikasi.
   assets:
-    - assets/fonts/OFL-Poppins.txt
+    # Lisensi font OFL, ditampilkan di halaman lisensi aplikasi.
     - assets/fonts/OFL-Pacifico.txt
+    # Gambar dari web (spesifikasi desain Bab 5.1).
+    - assets/images/
+    - assets/images/landing/
+    - assets/images/landing/galeri/
+    - assets/images/paket/
 
+  # Teks memakai font sistem seperti web; Pacifico hanya untuk kata sorot auth.
   fonts:
-    - family: Poppins
-      fonts:
-        - asset: assets/fonts/Poppins-Regular.ttf
-        - asset: assets/fonts/Poppins-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Poppins-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Poppins-Bold.ttf
-          weight: 700
     - family: Pacifico
       fonts:
         - asset: assets/fonts/Pacifico-Regular.ttf

@@ -11,12 +11,10 @@ void main() {
   runApp(const ProviderScope(child: PhotoboothSleepyApp()));
 }
 
-// Font Poppins dan Pacifico berlisensi SIL OFL 1.1, lisensinya wajib ikut didistribusikan.
+// Font Pacifico berlisensi SIL OFL 1.1, lisensinya wajib ikut didistribusikan.
 void _registerFontLicenses() {
   LicenseRegistry.addLicense(() async* {
-    for (final font in ['Poppins', 'Pacifico']) {
-      final text = await rootBundle.loadString('assets/fonts/OFL-$font.txt');
-      yield LicenseEntryWithLineBreaks([font], text);
-    }
+    final text = await rootBundle.loadString('assets/fonts/OFL-Pacifico.txt');
+    yield LicenseEntryWithLineBreaks(const ['Pacifico'], text);
   });
 }
