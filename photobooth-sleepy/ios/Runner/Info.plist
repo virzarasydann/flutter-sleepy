@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Hasil foto photobooth disimpan ke galeri foto.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Hasil foto photobooth disimpan ke galeri foto.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Kamera dipakai untuk mengambil foto photobooth.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

@@ -6,6 +6,7 @@ import 'package:photobooth_sleepy/core/auth/role.dart';
 import 'package:photobooth_sleepy/core/router/app_router.dart';
 import 'package:photobooth_sleepy/features/auth/domain/app_user.dart';
 import 'package:photobooth_sleepy/features/auth/presentation/session_provider.dart';
+import 'package:photobooth_sleepy/features/gallery/presentation/gallery_screen.dart';
 import 'package:photobooth_sleepy/features/photobooth/data/photo_camera.dart';
 import 'package:photobooth_sleepy/features/templates/presentation/templates_provider.dart';
 import 'package:photobooth_sleepy/shared/widgets/app_shell.dart';
@@ -43,6 +44,7 @@ void main() {
         myMenusProvider.overrideWith((ref) async => []),
         // Home User/Admin adalah photobooth: kamera dan katalog diganti versi palsu.
         templatesProvider.overrideWith((ref) async => []),
+        galleryPhotosProvider.overrideWith((ref) async => []),
         photoCameraFactoryProvider.overrideWithValue(FakePhotoCamera.new),
       ],
       child: MaterialApp.router(routerConfig: router),
