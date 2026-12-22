@@ -12,10 +12,12 @@ import 'package:photobooth_sleepy/core/storage/secure_token_storage.dart';
 import 'package:photobooth_sleepy/core/utils/external_url.dart';
 import 'package:photobooth_sleepy/features/auth/data/auth_repository.dart';
 import 'package:photobooth_sleepy/features/auth/domain/app_user.dart';
+import 'package:photobooth_sleepy/features/photobooth/data/photo_camera.dart';
 import 'package:photobooth_sleepy/shared/widgets/app_shell.dart';
 import 'package:photobooth_sleepy/shared/widgets/network_thumbnail.dart';
 
 import '../helpers/fake_api.dart';
+import '../helpers/fake_camera.dart';
 
 /// Gambar yang selalu gagal dimuat, pengganti gambar jaringan selama test.
 class _BrokenImage extends ImageProvider<_BrokenImage> {
@@ -85,6 +87,7 @@ void main() {
       authRepositoryProvider.overrideWithValue(auth),
       myMenusProvider.overrideWith((ref) async => const []),
       networkImageFactoryProvider.overrideWithValue((url) => _BrokenImage()),
+      photoCameraFactoryProvider.overrideWithValue(FakePhotoCamera.new),
       externalUrlOpenerProvider.overrideWithValue((uri) async {
         opened.add(uri);
         return true;

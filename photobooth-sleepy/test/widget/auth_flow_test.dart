@@ -9,10 +9,13 @@ import 'package:photobooth_sleepy/core/storage/secure_token_storage.dart';
 import 'package:photobooth_sleepy/features/auth/data/auth_repository.dart';
 import 'package:photobooth_sleepy/features/auth/domain/app_user.dart';
 import 'package:photobooth_sleepy/features/auth/presentation/session_provider.dart';
+import 'package:photobooth_sleepy/features/photobooth/data/photo_camera.dart';
+import 'package:photobooth_sleepy/features/templates/presentation/templates_provider.dart';
 import 'package:photobooth_sleepy/shared/models/menu_item.dart';
 import 'package:photobooth_sleepy/shared/widgets/app_shell.dart';
 
 import '../helpers/fake_api.dart';
+import '../helpers/fake_camera.dart';
 
 AppUser user(String role) => AppUser(id: 'u-$role', name: 'Uji $role', email: 'uji@contoh.id', roleName: role);
 
@@ -55,6 +58,9 @@ void main() {
       authRepositoryProvider.overrideWithValue(auth),
       secureTokenStorageProvider.overrideWithValue(storage),
       myMenusProvider.overrideWith((ref) async => menus),
+      // Home User/Admin adalah photobooth: kamera dan katalog diganti versi palsu.
+      templatesProvider.overrideWith((ref) async => []),
+      photoCameraFactoryProvider.overrideWithValue(FakePhotoCamera.new),
     ]);
     await tester.pumpWidget(
       UncontrolledProviderScope(container: container, child: const PhotoboothSleepyApp()),

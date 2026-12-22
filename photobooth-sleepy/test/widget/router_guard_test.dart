@@ -6,7 +6,11 @@ import 'package:photobooth_sleepy/core/auth/role.dart';
 import 'package:photobooth_sleepy/core/router/app_router.dart';
 import 'package:photobooth_sleepy/features/auth/domain/app_user.dart';
 import 'package:photobooth_sleepy/features/auth/presentation/session_provider.dart';
+import 'package:photobooth_sleepy/features/photobooth/data/photo_camera.dart';
+import 'package:photobooth_sleepy/features/templates/presentation/templates_provider.dart';
 import 'package:photobooth_sleepy/shared/widgets/app_shell.dart';
+
+import '../helpers/fake_camera.dart';
 
 SessionState sessionFor(Role role) {
   if (role == Role.guest) return const SessionState.guest();
@@ -35,7 +39,12 @@ void main() {
     addTearDown(session.dispose);
     // App shell membaca sesi dan menu dari Riverpod, jadi keduanya diisi tetap.
     await tester.pumpWidget(ProviderScope(
-      overrides: [myMenusProvider.overrideWith((ref) async => [])],
+      overrides: [
+        myMenusProvider.overrideWith((ref) async => []),
+        // Home User/Admin adalah photobooth: kamera dan katalog diganti versi palsu.
+        templatesProvider.overrideWith((ref) async => []),
+        photoCameraFactoryProvider.overrideWithValue(FakePhotoCamera.new),
+      ],
       child: MaterialApp.router(routerConfig: router),
     ));
     await settle(tester);
