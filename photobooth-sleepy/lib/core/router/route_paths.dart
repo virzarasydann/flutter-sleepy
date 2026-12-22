@@ -37,6 +37,9 @@ abstract final class RoutePaths {
 
   static String sharedResultFor(String token) => '/hasil/${Uri.encodeComponent(token)}';
 
+  /// Editor untuk template yang sudah ada.
+  static String editorFor(String id) => Uri(path: editor, queryParameters: {'template': id}).toString();
+
   static String templatePreviewFor(String id) => '/templates/${Uri.encodeComponent(id)}';
 
   /// Photobooth langsung dengan template terpilih; dibaca layar photobooth di Task 5.

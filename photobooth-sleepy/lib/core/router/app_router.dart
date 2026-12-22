@@ -7,6 +7,9 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/session_provider.dart';
 import '../../features/auth/presentation/splash_screen.dart';
+import '../../features/editor/presentation/editor_screen.dart';
+import '../../features/editor/presentation/manage_templates_screen.dart';
+import '../../features/editor/presentation/my_templates_screen.dart';
 import '../../features/gallery/presentation/gallery_screen.dart';
 import '../../features/photobooth/presentation/photobooth_screen.dart';
 import '../../features/photobooth/presentation/result_screen.dart';
@@ -84,14 +87,11 @@ String? guardRedirect(SessionState session, Uri uri) {
 
 // Judul layar sementara. Tiap task berikutnya mengganti layar ini dengan layar asli.
 const _pendingScreens = <String, String>{
-  RoutePaths.editor: 'Editor Template',
-  RoutePaths.myTemplates: 'Template Saya',
   RoutePaths.superAdmin: 'Super Admin',
   RoutePaths.users: 'Manajemen Akun',
   RoutePaths.roles: 'Manajemen Role',
   RoutePaths.menus: 'Manajemen Menu',
   RoutePaths.managePackages: 'Manajemen Paket',
-  RoutePaths.manageTemplates: 'Kelola Template',
   RoutePaths.historyLog: 'Riwayat Log AI',
 };
 
@@ -141,6 +141,23 @@ GoRouter createAppRouter({
           ),
           GoRoute(path: RoutePaths.photoboothResult, builder: (context, state) => const ResultScreen()),
           GoRoute(path: RoutePaths.gallery, builder: (context, state) => const GalleryScreen()),
+          GoRoute(
+            path: RoutePaths.editor,
+            builder: (context, state) {
+              final id = state.uri.queryParameters['template'];
+              return EditorScreen(
+                // Template lain berarti editor baru, bukan state editor sebelumnya.
+                key: ValueKey(id),
+                templateId: id,
+                initial: switch (state.extra) {
+                  PhotoboothTemplate template when template.id == id => template,
+                  _ => null,
+                },
+              );
+            },
+          ),
+          GoRoute(path: RoutePaths.myTemplates, builder: (context, state) => const MyTemplatesScreen()),
+          GoRoute(path: RoutePaths.manageTemplates, builder: (context, state) => const ManageTemplatesScreen()),
           // Deep link dari QR web: https://prithalize.my.id/hasil/<token>.
           GoRoute(
             path: RoutePaths.sharedResult,
