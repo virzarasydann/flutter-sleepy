@@ -8,6 +8,7 @@ abstract final class RoutePaths {
   static const about = '/about';
   static const packages = '/paket';
   static const templates = '/templates';
+  static const templatePreview = '/templates/:id';
   static const photobooth = '/photobooth';
   static const sharedResult = '/hasil/:token';
 
@@ -31,5 +32,11 @@ abstract final class RoutePaths {
   static const manageTemplates = '/super-admin/templates';
   static const historyLog = '/super-admin/history-log';
 
-  static String sharedResultFor(String token) => '/hasil/$token';
+  static String sharedResultFor(String token) => '/hasil/${Uri.encodeComponent(token)}';
+
+  static String templatePreviewFor(String id) => '/templates/${Uri.encodeComponent(id)}';
+
+  /// Photobooth langsung dengan template terpilih; dibaca layar photobooth di Task 5.
+  static String photoboothWithTemplate(String id) =>
+      Uri(path: photobooth, queryParameters: {'template': id}).toString();
 }
