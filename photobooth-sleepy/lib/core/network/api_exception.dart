@@ -52,17 +52,26 @@ class ApiException implements Exception {
     );
   }
 
-  static const sessionExpiredMessage = 'Sesi Anda berakhir. Silakan login kembali.';
+  /// Response sukses tetapi bentuknya tidak seperti yang diharapkan parser.
+  factory ApiException.invalidFormat() {
+    return const ApiException(
+      type: ApiErrorType.unknown,
+      message: 'Format data dari server tidak dikenali.',
+    );
+  }
+
+  // Pesan bawaan disamakan dengan apiClient.js di web.
+  static const sessionExpiredMessage = 'Sesi berakhir, silakan login kembali.';
 
   static const _defaultMessages = {
     ApiErrorType.badRequest: 'Data yang dikirim tidak valid.',
     ApiErrorType.unauthorized: 'Anda perlu login terlebih dahulu.',
     ApiErrorType.sessionExpired: sessionExpiredMessage,
-    ApiErrorType.forbidden: 'Anda tidak punya akses.',
+    ApiErrorType.forbidden: 'Anda tidak memiliki akses ke fitur ini.',
     ApiErrorType.notFound: 'Data tidak ditemukan.',
     ApiErrorType.conflict: 'Data sudah terdaftar.',
     ApiErrorType.server: 'Terjadi kesalahan pada server. Coba lagi nanti.',
-    ApiErrorType.network: 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.',
+    ApiErrorType.network: 'Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.',
     ApiErrorType.unknown: 'Terjadi kesalahan. Coba lagi.',
   };
 
@@ -90,7 +99,7 @@ class ApiException implements Exception {
     final raw = body is Map ? body['message'] : body;
     final text = switch (raw) {
       String value => value,
-      List<dynamic> values => values.map((value) => value.toString()).join(', '),
+      List<dynamic> values => values.map((value) => value.toString()).join('. '),
       _ => null,
     };
     final trimmed = text?.trim();

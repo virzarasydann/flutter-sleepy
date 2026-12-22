@@ -47,6 +47,7 @@ class ApiClient {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Map<String, String>? headers,
     bool withAuth = true,
     ProgressCallback? onSendProgress,
   }) {
@@ -55,7 +56,7 @@ class ApiClient {
         path,
         data: data,
         queryParameters: query,
-        options: _options(withAuth),
+        options: _options(withAuth, headers: headers),
         onSendProgress: onSendProgress,
       ),
     );
@@ -90,7 +91,9 @@ class ApiClient {
     _dio.close();
   }
 
-  Options _options(bool withAuth) => Options(extra: {_withAuthKey: withAuth});
+  Options _options(bool withAuth, {Map<String, String>? headers}) {
+    return Options(extra: {_withAuthKey: withAuth}, headers: headers);
+  }
 
   // Token dikirim ke semua endpoint, termasuk endpoint opsional seperti
   // GET /templates, kecuali request yang ditandai withAuth: false (login, register).

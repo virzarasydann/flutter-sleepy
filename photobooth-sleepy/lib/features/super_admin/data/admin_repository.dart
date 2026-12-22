@@ -1,0 +1,118 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/network/api_client.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../shared/models/menu_item.dart';
+import '../../auth/domain/app_user.dart';
+import '../domain/ai_log.dart';
+import '../domain/role_item.dart';
+
+/// Endpoint `/menus`, `/users`, `/roles`, dan `/histories-log-ai`.
+/// Semua khusus Super Admin, kecuali [myMenus] yang dipakai semua user login.
+class AdminRepository {
+  const AdminRepository(this._api);
+
+  final ApiClient _api;
+
+  // ---- Menus ----
+
+  /// Menu untuk role user login, sudah terurut dari backend.
+  Future<List<MenuItem>> myMenus() => _list('/menus/me', MenuItem.fromJson);
+
+  Future<List<MenuItem>> menus() => _list('/menus', MenuItem.fromJson);
+
+  Future<MenuItem> createMenu(MenuItem menu) async {
+    return MenuItem.fromJson(requireMap(await _api.post('/menus', data: menu.toJson())));
+  }
+
+  Future<MenuItem> updateMenu(String id, MenuItem menu) async {
+    return MenuItem.fromJson(requireMap(await _api.patch(_path('/menus', id), data: menu.toJson())));
+  }
+
+  Future<MenuItem> setMenuRoles(String id, List<String> roleIds) async {
+    final body = await _api.put('${_path('/menus', id)}/roles', data: {'roleIds': roleIds});
+    return MenuItem.fromJson(requireMap(body));
+  }
+
+  Future<void> deleteMenu(String id) => _api.delete(_path('/menus', id));
+
+  // ---- Users ----
+
+  Future<List<AppUser>> users() => _list('/users', AppUser.fromJson);
+
+  Future<AppUser> user(String id) async => AppUser.fromJson(requireMap(await _api.get(_path('/users', id))));
+
+  Future<AppUser> createUser({
+    required String name,
+    required String email,
+    required String password,
+    required String idRole,
+    bool isActive = true,
+  }) async {
+    final body = await _api.post('/users', data: {
+      'name': name,
+      'email': email,
+      'password': password,
+      'idRole': idRole,
+      'isActive': isActive,
+    });
+    return AppUser.fromJson(requireMap(body));
+  }
+
+  /// Hanya field yang diisi yang dikirim. Password kosong berarti tidak diganti.
+  Future<AppUser> updateUser(
+    String id, {
+    String? name,
+    String? email,
+    String? password,
+    String? idRole,
+    bool? isActive,
+  }) async {
+    final body = await _api.patch(_path('/users', id), data: {
+      'name': ?name,
+      'email': ?email,
+      if (password != null && password.isNotEmpty) 'password': password,
+      'idRole': ?idRole,
+      'isActive': ?isActive,
+    });
+    return AppUser.fromJson(requireMap(body));
+  }
+
+  Future<void> deleteUser(String id) => _api.delete(_path('/users', id));
+
+  // ---- Roles ----
+
+  Future<List<RoleItem>> roles() => _list('/roles', RoleItem.fromJson);
+
+  Future<RoleItem> role(String id) async => RoleItem.fromJson(requireMap(await _api.get(_path('/roles', id))));
+
+  Future<RoleItem> createRole({required String name, required String status}) async {
+    final body = await _api.post('/roles', data: {'name': name, 'status': status});
+    return RoleItem.fromJson(requireMap(body));
+  }
+
+  Future<RoleItem> updateRole(String id, {String? name, String? status}) async {
+    final body = await _api.patch(_path('/roles', id), data: {'name': ?name, 'status': ?status});
+    return RoleItem.fromJson(requireMap(body));
+  }
+
+  Future<void> deleteRole(String id) => _api.delete(_path('/roles', id));
+
+  // ---- Histories log AI ----
+
+  Future<List<AiLog>> aiLogs() => _list('/histories-log-ai', AiLog.fromJson);
+
+  Future<AiLog> aiLog(String id) async {
+    return AiLog.fromJson(requireMap(await _api.get(_path('/histories-log-ai', id))));
+  }
+
+  Future<List<T>> _list<T>(String path, T Function(Map<String, dynamic>) fromJson) async {
+    return requireMapList(await _api.get(path)).map(fromJson).toList();
+  }
+
+  String _path(String base, String id) => '$base/${Uri.encodeComponent(id)}';
+}
+
+final adminRepositoryProvider = Provider<AdminRepository>(
+  (ref) => AdminRepository(ref.watch(apiClientProvider)),
+);

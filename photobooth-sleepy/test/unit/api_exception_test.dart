@@ -3,7 +3,7 @@ import 'package:photobooth_sleepy/core/network/api_exception.dart';
 
 void main() {
   group('ApiException.fromResponse', () {
-    test('pesan validasi array digabung menjadi satu kalimat', () {
+    test('pesan validasi array digabung menjadi satu kalimat seperti web', () {
       final error = ApiException.fromResponse(400, {
         'message': [
           'name must be shorter than or equal to 20 characters',
@@ -17,7 +17,7 @@ void main() {
       expect(error.statusCode, 400);
       expect(
         error.message,
-        'name must be shorter than or equal to 20 characters, '
+        'name must be shorter than or equal to 20 characters. '
         'password must be longer than or equal to 6 characters',
       );
     });
@@ -66,7 +66,7 @@ void main() {
 
     test('body kosong memakai pesan bawaan bahasa Indonesia', () {
       expect(ApiException.fromResponse(404, null).message, 'Data tidak ditemukan.');
-      expect(ApiException.fromResponse(403, '').message, 'Anda tidak punya akses.');
+      expect(ApiException.fromResponse(403, '').message, 'Anda tidak memiliki akses ke fitur ini.');
     });
 
     test('error 500 selalu memakai pesan bawaan, bukan pesan teknis server', () {

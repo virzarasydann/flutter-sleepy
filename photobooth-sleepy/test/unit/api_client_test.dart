@@ -1,59 +1,11 @@
-import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooth_sleepy/core/network/api_client.dart';
 import 'package:photobooth_sleepy/core/network/api_exception.dart';
-import 'package:photobooth_sleepy/core/storage/secure_token_storage.dart';
 
-/// Penyimpanan token di memori, pengganti secure storage selama test.
-class FakeTokenStorage implements SecureTokenStorage {
-  FakeTokenStorage([this.token]);
-
-  String? token;
-
-  @override
-  Future<String?> read() async => token;
-
-  @override
-  Future<void> write(String value) async => token = value;
-
-  @override
-  Future<void> clear() async => token = null;
-}
-
-/// Adapter HTTP palsu: mencatat request terakhir dan menjawab sesuai [respond].
-class FakeAdapter implements HttpClientAdapter {
-  FakeAdapter(this.respond);
-
-  final ResponseBody Function(RequestOptions options) respond;
-  RequestOptions? lastRequest;
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    lastRequest = options;
-    return respond(options);
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
-
-ResponseBody jsonBody(Object? body, int statusCode) {
-  return ResponseBody.fromString(
-    jsonEncode(body),
-    statusCode,
-    headers: {
-      Headers.contentTypeHeader: [Headers.jsonContentType],
-    },
-  );
-}
+import '../helpers/fake_api.dart';
 
 void main() {
   late FakeTokenStorage storage;
