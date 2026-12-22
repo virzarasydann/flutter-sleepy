@@ -1,12 +1,27 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Semua data diambil dari server live. Build debug menambahkan izin ini otomatis,
+         build rilis tidak, jadi harus ditulis di sini. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
     <!-- Simpan hasil foto ke galeri HP (package gal) di Android 9 ke bawah. Android 10 ke atas
          tidak butuh izin ini karena foto tidak disimpan ke album khusus. Nilai 28 sama dengan
          deklarasi plugin kamera supaya manifest merger tidak bentrok. -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
+    <!-- Tanpa deklarasi ini manifest merger menambahkan READ_EXTERNAL_STORAGE tanpa batas versi
+         (diturunkan dari izin tulis plugin kamera). Aplikasi hanya butuh baca di Android 9 ke bawah. -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+    <!-- Plugin kamera mendeklarasikan mikrofon, padahal aplikasi hanya mengambil foto
+         (enableAudio: false). Izin ini dibuang supaya tidak diminta ke pengguna. -->
+    <uses-permission
+        android:name="android.permission.RECORD_AUDIO"
+        tools:node="remove" />
     <application
-        android:label="photobooth_sleepy"
+        android:label="Photobooth Sleepy"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

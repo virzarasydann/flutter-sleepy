@@ -5,7 +5,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Hasil foto photobooth disimpan ke galeri foto.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Hasil foto photobooth disimpan ke galeri foto.</string>
+	<string>Galeri foto dipakai untuk menyimpan hasil photobooth dan memilih gambar frame template.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Kamera dipakai untuk mengambil foto photobooth.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
