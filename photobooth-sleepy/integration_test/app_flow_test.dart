@@ -120,7 +120,15 @@ void main() {
     addTearDown(container.dispose);
 
     String location() => container.read(appRouterProvider).routerDelegate.currentConfiguration.uri.path;
-    Finder navLabel(String label) => find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+    Finder bottomNav(String item) => find.byKey(Key('public-nav-$item'));
+
+    /// Membuka menu samping publik lalu memilih satu item atau tombolnya.
+    Future<void> tapPublicMenu(String label) async {
+      await tester.tap(find.byKey(const Key('public-menu-open')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byKey(const Key('public-side-menu')), matching: find.text(label)));
+      await tester.pumpAndSettle();
+    }
 
     /// Menunggu widget muncul. Composite dan decode gambar berjalan di isolate, jadi
     /// waktu nyata harus ikut berjalan (runAsync), bukan hanya jam palsu test.
@@ -159,9 +167,8 @@ void main() {
     expect(find.text('Strip Klasik'), findsOneWidget);
     expect(sent('GET', '/templates').last.headers['Authorization'], isNull);
 
-    // 2. Login sebagai User lewat form.
-    await tester.tap(navLabel('Masuk'));
-    await tester.pumpAndSettle();
+    // 2. Login sebagai User lewat form (tombol "Masuk" di menu samping publik).
+    await tapPublicMenu('Masuk');
     expect(location(), '/login');
     await tester.enterText(find.byKey(const Key('login-email')), 'uji@contoh.id');
     await tester.enterText(find.byKey(const Key('login-password')), 'rahasia123');
@@ -210,14 +217,14 @@ void main() {
     expect((upload.data as FormData).files.single.value.filename, 'photobooth-strip.png');
     await pumpUntilFound(find.text('Tersimpan di Galeri Akun · Lihat'));
 
-    // 5. Logout dari tab Menu.
-    await tester.tap(navLabel('Menu'));
+    // 5. Logout dari kartu profil di drawer.
+    await tester.tap(find.byKey(const Key('app-drawer-open')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Keluar'));
+    await tester.tap(find.byKey(const Key('app-drawer-logout')));
     await tester.pumpAndSettle();
 
     expect(api.storage.token, isNull);
     expect(location(), '/');
-    expect(navLabel('Masuk'), findsOneWidget);
+    expect(bottomNav('masuk'), findsOneWidget);
   });
 }

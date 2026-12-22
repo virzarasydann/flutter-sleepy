@@ -11,6 +11,7 @@ MenuItem menu(
   int sortOrder = 0,
   bool isActive = true,
   String? badgeText,
+  String? badgeVariant,
 }) {
   return MenuItem(
     code: path,
@@ -21,6 +22,7 @@ MenuItem menu(
     sortOrder: sortOrder,
     isActive: isActive,
     badgeText: badgeText,
+    badgeVariant: badgeVariant,
   );
 }
 
@@ -87,18 +89,25 @@ void main() {
 
     test('label, section, ikon, dan badge ikut dari menu backend', () {
       final item = navItemsFromMenus([
-        menu('/galeri', label: 'Galeri Saya', icon: 'galeri', badgeText: 'Baru'),
+        menu('/galeri', label: 'Galeri Saya', icon: 'galeri', badgeText: 'VIP', badgeVariant: 'vip'),
       ]).single;
 
       expect(item.label, 'Galeri Saya');
       expect(item.section, MenuSection.utama);
-      expect(item.icon, Icons.photo_library_outlined);
-      expect(item.badgeText, 'Baru');
+      expect(item.icon, Icons.photo_outlined);
+      expect(item.badgeText, 'VIP');
+      expect(item.badgeVariant, 'vip');
     });
   });
 
-  test('ikon menu tidak dikenal memakai ikon bawaan', () {
+  test('ikon menu mengikuti SideBar web, kunci tidak dikenal memakai ikon cadangan', () {
     expect(iconForMenu('camera'), Icons.photo_camera_outlined);
-    expect(iconForMenu('ikon-aneh'), Icons.menu);
+    expect(iconForMenu('editor'), Icons.layers_outlined);
+    expect(iconForMenu('paket'), Icons.inventory_2_outlined);
+    expect(iconForMenu('akun'), Icons.group_outlined);
+    expect(iconForMenu('role'), Icons.key_outlined);
+    expect(iconForMenu('riwayat'), Icons.schedule);
+    expect(iconForMenu('menu'), Icons.menu);
+    expect(iconForMenu('ikon-aneh'), Icons.grid_view_outlined);
   });
 }

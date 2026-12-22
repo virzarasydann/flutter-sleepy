@@ -2,191 +2,104 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/router/app_router.dart';
-import '../../core/router/menu_route_map.dart';
 import '../../core/router/route_paths.dart';
-import '../../core/theme/app_theme.dart';
 import '../../features/auth/presentation/session_provider.dart';
-import '../../features/super_admin/data/admin_repository.dart';
-import '../models/menu_item.dart';
+import 'app_side_drawer.dart';
+import 'public_navigation.dart';
+import 'top_toast.dart';
 
-/// Menu untuk role user login dari `GET /menus/me`. Guest tidak memuat menu.
-final myMenusProvider = FutureProvider<List<MenuItem>>((ref) async {
-  final session = ref.watch(sessionProvider);
-  if (!session.isLoggedIn) return const [];
-  return ref.watch(adminRepositoryProvider).myMenus();
-});
+export 'app_side_drawer.dart' show myMenusProvider;
 
-/// Navigasi tetap untuk guest: home, photobooth, paket, login.
-const _guestItems = [
-  NavItem(route: RoutePaths.home, label: 'Beranda', icon: Icons.home_outlined),
-  NavItem(route: RoutePaths.photobooth, label: 'Photobooth', icon: Icons.photo_camera_outlined),
-  NavItem(route: RoutePaths.packages, label: 'Paket', icon: Icons.sell_outlined),
-  NavItem(route: RoutePaths.login, label: 'Masuk', icon: Icons.login),
-];
+/// Kerangka navigasi sebuah halaman.
+enum ShellChrome {
+  /// Header publik + bar bawah + menu samping publik (landing dan paket web).
+  public,
 
-const _sectionLabels = {
-  MenuSection.utama: 'Menu Utama',
-  MenuSection.admin: 'Fitur Premium',
-  MenuSection.superadmin: 'Super Admin',
-};
+  /// Header publik saja. Sementara untuk halaman yang di web punya header sendiri
+  /// (login, daftar, photobooth tamu, hasil) sampai headernya dibuat di tahap B/C.
+  publicHeader,
 
-/// Jumlah menu yang tampil langsung di bar bawah; sisanya ada di tab "Menu".
-const _maxPrimaryItems = 3;
+  /// Header 48 px + drawer menu dari `GET /menus/me` (area login web).
+  auth,
+}
 
-/// Kerangka halaman: isi halaman + navigasi bawah sesuai role.
-class AppShell extends ConsumerWidget {
+/// Web memasang bar bawah hanya di landing dan paket, untuk guest maupun user login.
+const _bottomBarRoutes = {RoutePaths.home, RoutePaths.packages};
+
+/// Kerangka untuk [location] menurut status login.
+ShellChrome chromeFor(String location, {required bool loggedIn}) {
+  if (_bottomBarRoutes.contains(location)) return ShellChrome.public;
+  if (!loggedIn || location == RoutePaths.about) return ShellChrome.publicHeader;
+  return ShellChrome.auth;
+}
+
+/// Kerangka halaman: header dan navigasi sesuai area, meniru layout web mobile.
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.location, required this.child});
 
   final String location;
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  // Isi halaman tidak dibangun ulang saat kerangka berganti (misal sesi berakhir).
+  final _bodyKey = GlobalKey();
+  String? _toast;
+
+  @override
+  Widget build(BuildContext context) {
     final session = ref.watch(sessionProvider);
-    _listenSessionExpired(context, ref);
+    _listenSessionExpired();
 
-    if (!session.isLoggedIn) {
-      return _scaffold(
-        items: _guestItems,
-        // Halaman daftar ikut menyorot tab "Masuk".
-        selected: location == RoutePaths.register ? _guestItems.length - 1 : _indexFor(_guestItems) ?? 0,
-        onSelected: (index) => context.go(_guestItems[index].route),
-      );
-    }
-
-    var items = navItemsFromMenus(ref.watch(myMenusProvider).value ?? const []);
-    // Menu gagal dimuat atau kosong: tetap sediakan jalan ke home role.
-    if (items.isEmpty) {
-      items = [NavItem(route: session.role.homePath, label: 'Beranda', icon: Icons.home_outlined)];
-    }
-    final primary = items.take(_maxPrimaryItems).toList();
-    final menuTabIndex = primary.length;
-
-    return _scaffold(
-      items: [...primary, const NavItem(route: '', label: 'Menu', icon: Icons.menu)],
-      selected: _indexFor(primary) ?? menuTabIndex,
-      onSelected: (index) {
-        if (index == menuTabIndex) {
-          _openMenuSheet(context, ref, items);
-        } else {
-          context.go(primary[index].route);
-        }
-      },
+    final chrome = chromeFor(widget.location, loggedIn: session.isLoggedIn);
+    final body = Expanded(
+      child: KeyedSubtree(
+        key: _bodyKey,
+        // Header dan bar bawah shell sudah memakai area status bar dan navigasi sistem.
+        child: MediaQuery.removePadding(
+          context: context,
+          removeTop: true,
+          removeBottom: chrome == ShellChrome.public,
+          child: widget.child,
+        ),
+      ),
     );
-  }
 
-  Widget _scaffold({
-    required List<NavItem> items,
-    required int selected,
-    required ValueChanged<int> onSelected,
-  }) {
     return Scaffold(
-      body: child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selected,
-        onDestinationSelected: onSelected,
-        destinations: [
-          for (final item in items)
-            NavigationDestination(
-              icon: item.badgeText == null
-                  ? Icon(item.icon)
-                  : Badge(label: Text(item.badgeText!), child: Icon(item.icon)),
-              label: item.label,
-            ),
+      body: Stack(
+        children: [
+          Column(
+            children: switch (chrome) {
+              ShellChrome.public => [
+                  PublicTopBar(location: widget.location),
+                  body,
+                  PublicBottomBar(location: widget.location),
+                ],
+              ShellChrome.publicHeader => [PublicTopBar(location: widget.location), body],
+              ShellChrome.auth => [AuthTopBar(location: widget.location), body],
+            },
+          ),
+          if (_toast != null)
+            TopToast(message: _toast!, onClose: () => setState(() => _toast = null)),
         ],
       ),
     );
   }
 
-  /// Index item yang route-nya paling cocok dengan lokasi sekarang.
-  int? _indexFor(List<NavItem> items) {
-    int? best;
-    var bestLength = -1;
-    for (var i = 0; i < items.length; i++) {
-      final route = items[i].route;
-      final matches = route == RoutePaths.home
-          ? location == RoutePaths.home
-          : location == route || location.startsWith('$route/');
-      if (matches && route.length > bestLength) {
-        best = i;
-        bestLength = route.length;
-      }
-    }
-    return best;
-  }
-
   // Di halaman wajib login, guard router yang memindahkan ke login dengan pesan.
   // Di halaman publik (misal photobooth), user tetap di tempat supaya pekerjaannya
-  // tidak hilang, cukup diberi tahu lewat snackbar.
-  void _listenSessionExpired(BuildContext context, WidgetRef ref) {
+  // tidak hilang, cukup diberi tahu lewat pesan di atas layar.
+  void _listenSessionExpired() {
     ref.listen(sessionProvider, (previous, next) {
-      if (!next.expired || accessFor(location).requiresAuth) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(ApiException.sessionExpiredMessage)),
-      );
+      if (!next.expired || accessFor(widget.location).requiresAuth) return;
+      setState(() => _toast = ApiException.sessionExpiredMessage);
       unawaited(Future.microtask(() => ref.read(sessionProvider.notifier).acknowledgeExpired()));
     });
-  }
-
-  void _openMenuSheet(BuildContext context, WidgetRef ref, List<NavItem> items) {
-    final session = ref.read(sessionProvider);
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) {
-        return SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.only(bottom: 16),
-            children: [
-              ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: AppColors.mint,
-                  foregroundColor: AppColors.forest,
-                  child: Icon(Icons.person_outline),
-                ),
-                title: Text(session.user?.name ?? ''),
-                subtitle: Text('${session.user?.email ?? ''} · ${session.role.label}'),
-              ),
-              for (final section in MenuSection.values)
-                if (items.any((item) => item.section == section)) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                    child: Text(_sectionLabels[section]!, style: const TextStyle(
-                      color: AppColors.muted,
-                      fontWeight: FontWeight.w600,
-                    )),
-                  ),
-                  for (final item in items.where((item) => item.section == section))
-                    ListTile(
-                      leading: Icon(item.icon, color: AppColors.forest),
-                      title: Text(item.label),
-                      trailing: item.badgeText == null ? null : Badge(label: Text(item.badgeText!)),
-                      onTap: () {
-                        Navigator.of(sheetContext).pop();
-                        context.go(item.route);
-                      },
-                    ),
-                ],
-              const Divider(height: 24),
-              ListTile(
-                leading: const Icon(Icons.logout, color: AppColors.danger),
-                title: const Text('Keluar', style: TextStyle(color: AppColors.danger)),
-                onTap: () async {
-                  Navigator.of(sheetContext).pop();
-                  await ref.read(sessionProvider.notifier).logout();
-                  if (context.mounted) context.go(RoutePaths.home);
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
   }
 }
