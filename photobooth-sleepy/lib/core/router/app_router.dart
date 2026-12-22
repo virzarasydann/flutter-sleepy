@@ -7,6 +7,7 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/session_provider.dart';
 import '../../features/auth/presentation/splash_screen.dart';
+import '../../features/photobooth/presentation/photobooth_screen.dart';
 import '../../features/public/presentation/about_screen.dart';
 import '../../features/public/presentation/home_screen.dart';
 import '../../features/public/presentation/package_screen.dart';
@@ -81,7 +82,7 @@ String? guardRedirect(SessionState session, Uri uri) {
 
 // Judul layar sementara. Tiap task berikutnya mengganti layar ini dengan layar asli.
 const _pendingScreens = <String, String>{
-  RoutePaths.photobooth: 'Photobooth',
+  RoutePaths.photoboothResult: 'Hasil Photobooth',
   RoutePaths.gallery: 'Galeri',
   RoutePaths.editor: 'Editor Template',
   RoutePaths.myTemplates: 'Template Saya',
@@ -133,6 +134,10 @@ GoRouter createAppRouter({
                 ),
               ),
             ],
+          ),
+          GoRoute(
+            path: RoutePaths.photobooth,
+            builder: (context, state) => PhotoboothScreen(templateId: state.uri.queryParameters['template']),
           ),
           // Deep link dari QR web: https://prithalize.my.id/hasil/<token>.
           GoRoute(

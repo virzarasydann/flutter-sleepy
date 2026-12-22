@@ -10,6 +10,9 @@ abstract final class RoutePaths {
   static const templates = '/templates';
   static const templatePreview = '/templates/:id';
   static const photobooth = '/photobooth';
+
+  /// Hasil composite setelah semua slot terisi (Task 6).
+  static const photoboothResult = '/photobooth/result';
   static const sharedResult = '/hasil/:token';
 
   // Hanya untuk yang belum login

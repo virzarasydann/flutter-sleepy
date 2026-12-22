@@ -36,10 +36,13 @@ Future<PhotoboothTemplate?> showTemplatePicker(BuildContext context) {
 
 /// Isi pemilih template. Template tanpa slot tampil tetapi tidak bisa dipilih.
 class TemplatePickerSheet extends ConsumerWidget {
-  const TemplatePickerSheet({super.key, this.scrollController, this.onLogin});
+  const TemplatePickerSheet({super.key, this.scrollController, this.onLogin, this.onSelected});
 
   final ScrollController? scrollController;
   final VoidCallback? onLogin;
+
+  /// Dipanggil saat template dipilih. Bawaannya menutup sheet dengan template itu.
+  final ValueChanged<PhotoboothTemplate>? onSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -63,7 +66,10 @@ class TemplatePickerSheet extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 itemCount: items.length,
                 separatorBuilder: (context, index) => const SizedBox(height: 8),
-                itemBuilder: (context, index) => _PickerTile(template: items[index]),
+                itemBuilder: (context, index) => _PickerTile(
+                  template: items[index],
+                  onSelected: onSelected ?? (template) => Navigator.of(context).pop(template),
+                ),
               );
             },
           ),
@@ -74,9 +80,10 @@ class TemplatePickerSheet extends ConsumerWidget {
 }
 
 class _PickerTile extends StatelessWidget {
-  const _PickerTile({required this.template});
+  const _PickerTile({required this.template, required this.onSelected});
 
   final PhotoboothTemplate template;
+  final ValueChanged<PhotoboothTemplate> onSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +108,7 @@ class _PickerTile extends StatelessWidget {
           style: const TextStyle(color: AppColors.muted),
         ),
         trailing: usable ? const Icon(Icons.chevron_right) : null,
-        onTap: usable ? () => Navigator.of(context).pop(template) : null,
+        onTap: usable ? () => onSelected(template) : null,
       ),
     );
   }
