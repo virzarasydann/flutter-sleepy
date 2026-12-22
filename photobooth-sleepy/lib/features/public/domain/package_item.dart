@@ -49,6 +49,17 @@ class PackageItem {
   final String satuan;
   final String catatan;
 
+  PackageItem copyWith({PackageStatus? status}) => PackageItem(
+        id: id,
+        name: name,
+        description: description,
+        status: status ?? this.status,
+        populer: populer,
+        harga: harga,
+        satuan: satuan,
+        catatan: catatan,
+      );
+
   /// Body JSON untuk POST/PATCH `/package`, tanpa id.
   Map<String, dynamic> toJson() => {
         'name': name,

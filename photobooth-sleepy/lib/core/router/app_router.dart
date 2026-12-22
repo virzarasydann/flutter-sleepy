@@ -17,6 +17,12 @@ import '../../features/public/presentation/about_screen.dart';
 import '../../features/public/presentation/home_screen.dart';
 import '../../features/public/presentation/package_screen.dart';
 import '../../features/share/presentation/shared_result_screen.dart';
+import '../../features/super_admin/presentation/history_log_screen.dart';
+import '../../features/super_admin/presentation/menus_screen.dart';
+import '../../features/super_admin/presentation/packages_screen.dart';
+import '../../features/super_admin/presentation/roles_screen.dart';
+import '../../features/super_admin/presentation/super_admin_home_screen.dart';
+import '../../features/super_admin/presentation/users_screen.dart';
 import '../../features/templates/domain/template.dart';
 import '../../features/templates/presentation/template_catalog_screen.dart';
 import '../../features/templates/presentation/template_preview_screen.dart';
@@ -85,16 +91,6 @@ String? guardRedirect(SessionState session, Uri uri) {
   return null;
 }
 
-// Judul layar sementara. Tiap task berikutnya mengganti layar ini dengan layar asli.
-const _pendingScreens = <String, String>{
-  RoutePaths.superAdmin: 'Super Admin',
-  RoutePaths.users: 'Manajemen Akun',
-  RoutePaths.roles: 'Manajemen Role',
-  RoutePaths.menus: 'Manajemen Menu',
-  RoutePaths.managePackages: 'Manajemen Paket',
-  RoutePaths.historyLog: 'Riwayat Log AI',
-};
-
 /// Membuat router. [session] adalah sesi aktif; setiap kali berubah (login, logout,
 /// sesi berakhir, pemulihan selesai) guard dijalankan ulang untuk halaman yang terbuka.
 GoRouter createAppRouter({
@@ -157,23 +153,36 @@ GoRouter createAppRouter({
             },
           ),
           GoRoute(path: RoutePaths.myTemplates, builder: (context, state) => const MyTemplatesScreen()),
-          GoRoute(path: RoutePaths.manageTemplates, builder: (context, state) => const ManageTemplatesScreen()),
           // Deep link dari QR web: https://prithalize.my.id/hasil/<token>.
           GoRoute(
             path: RoutePaths.sharedResult,
             builder: (context, state) => SharedResultScreen(token: state.pathParameters['token']!),
           ),
-          for (final screen in _pendingScreens.entries)
-            GoRoute(
-              path: screen.key,
-              builder: (context, state) => _PendingScreen(title: screen.value),
-            ),
+          // Layar pengelolaan adalah anak beranda Super Admin, jadi tombol kembali ke beranda itu.
+          GoRoute(
+            path: RoutePaths.superAdmin,
+            builder: (context, state) => const SuperAdminHomeScreen(),
+            routes: [
+              GoRoute(path: _child(RoutePaths.users), builder: (context, state) => const UsersScreen()),
+              GoRoute(path: _child(RoutePaths.roles), builder: (context, state) => const RolesScreen()),
+              GoRoute(path: _child(RoutePaths.menus), builder: (context, state) => const MenusScreen()),
+              GoRoute(path: _child(RoutePaths.managePackages), builder: (context, state) => const PackagesScreen()),
+              GoRoute(
+                path: _child(RoutePaths.manageTemplates),
+                builder: (context, state) => const ManageTemplatesScreen(),
+              ),
+              GoRoute(path: _child(RoutePaths.historyLog), builder: (context, state) => const HistoryLogScreen()),
+            ],
+          ),
         ],
       ),
     ],
-    errorBuilder: (context, state) => const _PendingScreen(title: 'Halaman tidak ditemukan'),
+    errorBuilder: (context, state) => const _NotFoundScreen(),
   );
 }
+
+// '/super-admin/users' -> 'users'
+String _child(String path) => path.substring(RoutePaths.superAdmin.length + 1);
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   // Jembatan Riverpod ke go_router: router mendengarkan ValueNotifier ini.
@@ -188,16 +197,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-class _PendingScreen extends StatelessWidget {
-  const _PendingScreen({required this.title});
-
-  final String title;
+class _NotFoundScreen extends StatelessWidget {
+  const _NotFoundScreen();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: const Center(child: Text('Halaman ini dibuat di task berikutnya.')),
+      appBar: AppBar(title: const Text('Halaman tidak ditemukan')),
+      body: const Center(child: Text('Halaman yang kamu buka tidak tersedia.')),
     );
   }
 }
