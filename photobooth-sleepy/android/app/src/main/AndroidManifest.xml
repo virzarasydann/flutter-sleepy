@@ -1,4 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Simpan hasil foto ke galeri HP (package gal) di Android 9 ke bawah. Android 10 ke atas
+         tidak butuh izin ini karena foto tidak disimpan ke album khusus. Nilai 28 sama dengan
+         deklarasi plugin kamera supaya manifest merger tidak bentrok. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
     <application
         android:label="photobooth_sleepy"
         android:name="${applicationName}"
