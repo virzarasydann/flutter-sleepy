@@ -69,12 +69,22 @@ class DevicePhotoCamera implements PhotoCamera {
     );
     try {
       await controller.initialize();
-      await controller.lockCaptureOrientation(DeviceOrientation.portraitUp);
     } on CameraException catch (error) {
       await controller.dispose();
       throw _failureFrom(error);
     }
+    await _lockPortrait(controller);
     _controller = controller;
+  }
+
+  // Mengunci orientasi foto hanya tambahan. Browser desktop menolaknya (NotSupportedError,
+  // butuh layar penuh), dan itu tidak boleh membuat kamera yang sudah menyala ditutup.
+  static Future<void> _lockPortrait(CameraController controller) async {
+    try {
+      await controller.lockCaptureOrientation(DeviceOrientation.portraitUp);
+    } catch (error) {
+      debugPrint('Orientasi kamera tidak bisa dikunci: $error');
+    }
   }
 
   @override
