@@ -44,7 +44,6 @@ final roles = [
 
 final users = [
   {'id': 'u1', 'name': 'Raja', 'email': 'raja@contoh.id', 'idRole': 'r1', 'isActive': true},
-  // Server lama bisa saja ikut mengirim hash password; aplikasi tidak boleh menampilkannya.
   {'id': 'u2', 'name': 'Rina', 'email': 'rina@contoh.id', 'idRole': 'r3', 'isActive': true, 'password': r'$2b$10$hashrahasia'},
   {'id': 'u3', 'name': 'Budi', 'email': 'budi@contoh.id', 'idRole': 'r2', 'isActive': false},
 ];
@@ -141,8 +140,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  // Field yang masih fokus menggulir sheet kembali ke dirinya; lepas fokus dulu seperti
-  // saat jari mengetuk tombol.
   Future<void> save(WidgetTester tester) async {
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
@@ -181,6 +178,9 @@ void main() {
   testWidgets('beranda Super Admin membuka semua layar pengelolaan', (tester) async {
     await pumpApp(tester);
 
+    expect(location(), '/');
+    expect(find.text('Panel Super Admin'), findsOneWidget);
+    await open(tester, '/super-admin');
     expect(location(), '/super-admin');
     for (final title in ['Manajemen Akun', 'Manajemen Role', 'Manajemen Menu', 'Manajemen Paket', 'Kelola Template', 'Riwayat Log AI']) {
       expect(find.text(title), findsOneWidget);
@@ -198,12 +198,10 @@ void main() {
       expect(find.text('rina@contoh.id'), findsOneWidget);
       expect(find.textContaining(r'$2b$'), findsNothing);
       expect(find.textContaining('hashrahasia'), findsNothing);
-      // Total 3 akun, 2 aktif.
       expect(find.byKey(const Key('stat-TOTAL PENGGUNA')), findsOneWidget);
       expect(find.descendant(of: find.byKey(const Key('stat-TOTAL PENGGUNA')), matching: find.text('3')), findsOneWidget);
       expect(find.descendant(of: find.byKey(const Key('stat-AKUN AKTIF')), matching: find.text('2')), findsOneWidget);
       expect(find.descendant(of: find.byKey(const Key('user-row-u3')), matching: find.text('Admin · Nonaktif')), findsOneWidget);
-      // Super Admin tidak bisa dihapus dari aplikasi.
       expect(find.byKey(const Key('user-delete-u1')), findsNothing);
     });
 
@@ -441,7 +439,7 @@ void main() {
       await pumpApp(tester, role: 'Admin');
       await open(tester, '/super-admin/history-log');
 
-      expect(location(), '/photobooth');
+      expect(location(), '/');
       expect(sent('GET', '/histories-log-ai'), isEmpty);
     });
   });

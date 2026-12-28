@@ -4,13 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
 
-/// Pembuat ImageProvider untuk gambar dari server. Bawaannya memakai cache disk;
-/// test menggantinya supaya tidak ada request jaringan.
 final networkImageFactoryProvider = Provider<ImageProvider Function(String url)>(
   (ref) => (url) => CachedNetworkImageProvider(url),
 );
 
-/// Gambar dari server dengan placeholder saat URL kosong, sedang dimuat, atau gagal.
 class NetworkThumbnail extends ConsumerWidget {
   const NetworkThumbnail({
     super.key,
@@ -19,7 +16,6 @@ class NetworkThumbnail extends ConsumerWidget {
     this.placeholderIcon = Icons.image_outlined,
   });
 
-  /// URL lengkap, biasanya hasil `resolveAssetUrl`.
   final String url;
   final BoxFit fit;
   final IconData placeholderIcon;
@@ -41,8 +37,8 @@ class NetworkThumbnail extends ConsumerWidget {
 
   Widget _placeholder(IconData icon) {
     return ColoredBox(
-      color: AppColors.mint,
-      child: Center(child: Icon(icon, color: AppColors.moss, size: 32)),
+      color: AppColors.surfaceSoft,
+      child: Center(child: Icon(icon, color: AppColors.moss, size: 28)),
     );
   }
 }

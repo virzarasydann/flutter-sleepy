@@ -11,16 +11,12 @@ import '../../../core/utils/external_url.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/network_thumbnail.dart';
 import '../../../shared/widgets/status_view.dart';
+import '../../auth/presentation/session_provider.dart';
 import '../../gallery/data/galleries_repository.dart';
 import '../../gallery/domain/shared_photo.dart';
 
 enum _Phase { loading, ready, notFound, expired, error }
 
-/// Halaman hasil foto publik dari token QR (`/hasil/:token`), tanpa login.
-///
-/// Pratinjau memakai versi kompres supaya cepat, tombol unduh memakai file asli.
-/// Bila PNG asli masih diunggah, metadata diperiksa ulang seperti web:
-/// tiap 2,5 detik, paling banyak 24 kali.
 class SharedResultScreen extends ConsumerStatefulWidget {
   const SharedResultScreen({super.key, required this.token});
 
@@ -39,8 +35,8 @@ class _SharedResultScreenState extends ConsumerState<SharedResultScreen> {
   String _errorMessage = '';
   Timer? _pollTimer;
   int _pollCount = 0;
+  bool _pollTimedOut = false;
 
-  // Menandai muatan terbaru; jawaban dari muatan lama (token berganti) diabaikan.
   int _generation = 0;
 
   GalleriesRepository get _repository => ref.read(galleriesRepositoryProvider);
@@ -73,6 +69,7 @@ class _SharedResultScreenState extends ConsumerState<SharedResultScreen> {
     final generation = ++_generation;
     _pollTimer?.cancel();
     _pollCount = 0;
+    _pollTimedOut = false;
     try {
       final photo = await _repository.shareMetadata(widget.token);
       if (!mounted || generation != _generation) return;
@@ -97,7 +94,11 @@ class _SharedResultScreenState extends ConsumerState<SharedResultScreen> {
 
   void _pollIfPending(int generation) {
     final photo = _photo;
-    if (photo == null || photo.hasOriginal || !photo.originalPending || _pollCount >= _maxPolls) return;
+    if (photo == null || photo.hasOriginal || !photo.originalPending) return;
+    if (_pollCount >= _maxPolls) {
+      if (mounted) setState(() => _pollTimedOut = true);
+      return;
+    }
 
     _pollTimer = Timer(_pollInterval, () async {
       if (!mounted || generation != _generation) return;
@@ -107,7 +108,6 @@ class _SharedResultScreenState extends ConsumerState<SharedResultScreen> {
         if (!mounted || generation != _generation) return;
         setState(() => _photo = next);
       } catch (_) {
-        // Gagal sesaat saat memeriksa ulang: tunggu putaran berikutnya.
         if (!mounted || generation != _generation) return;
       }
       _pollIfPending(generation);
@@ -126,8 +126,19 @@ class _SharedResultScreenState extends ConsumerState<SharedResultScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loggedIn = ref.watch(sessionProvider.select((s) => s.isLoggedIn));
     return Scaffold(
-      appBar: AppBar(title: const Text('Hasil Foto')),
+      backgroundColor: AppColors.white,
+      appBar: AppBar(
+        title: const Text('Hasil Foto'),
+        leading: Navigator.of(context).canPop()
+            ? null
+            : IconButton(
+                tooltip: 'Ke Beranda',
+                icon: const Icon(Icons.home_outlined),
+                onPressed: () => context.go(RoutePaths.home),
+              ),
+      ),
       body: switch (_phase) {
         _Phase.loading => const Center(child: CircularProgressIndicator()),
         _Phase.notFound => StatusView(
@@ -156,6 +167,9 @@ class _SharedResultScreenState extends ConsumerState<SharedResultScreen> {
             token: widget.token,
             photo: _photo!,
             repository: _repository,
+            pollTimedOut: _pollTimedOut,
+            loggedIn: loggedIn,
+            onRefresh: _reload,
             onDownload: _download,
           ),
       },
@@ -168,12 +182,18 @@ class _ReadyView extends StatelessWidget {
     required this.token,
     required this.photo,
     required this.repository,
+    required this.pollTimedOut,
+    required this.loggedIn,
+    required this.onRefresh,
     required this.onDownload,
   });
 
   final String token;
   final SharedPhoto photo;
   final GalleriesRepository repository;
+  final bool pollTimedOut;
+  final bool loggedIn;
+  final VoidCallback onRefresh;
   final ValueChanged<ShareVariant> onDownload;
 
   @override
@@ -241,9 +261,15 @@ class _ReadyView extends StatelessWidget {
             caption: originalSize.isEmpty ? 'Format PNG' : 'PNG · $originalSize',
           )
         else if (photo.originalPending)
-          const _DownloadOption(
-            button: FilledButton(onPressed: null, child: Text('Menyiapkan Foto Asli...')),
-            caption: 'PNG sedang diunggah',
+          _DownloadOption(
+            button: pollTimedOut
+                ? FilledButton.icon(
+                    onPressed: onRefresh,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Periksa Foto Asli Lagi'),
+                  )
+                : const FilledButton(onPressed: null, child: Text('Menyiapkan Foto Asli...')),
+            caption: pollTimedOut ? 'Belum selesai diunggah oleh pengirim' : 'PNG sedang diunggah',
           ),
         if (photo.hasCompressed) ...[
           const SizedBox(height: 12),
@@ -262,6 +288,37 @@ class _ReadyView extends StatelessWidget {
           'foto ini sampai masa berlakunya berakhir.',
           textAlign: TextAlign.center,
           style: textTheme.bodySmall?.copyWith(color: AppColors.muted),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: TextButton.icon(
+                onPressed: () => context.go(RoutePaths.home),
+                icon: const Icon(Icons.home_outlined, size: 18),
+                label: const Text('Ke Beranda'),
+              ),
+            ),
+            if (loggedIn) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: TextButton.icon(
+                  onPressed: () => context.go(RoutePaths.gallery),
+                  icon: const Icon(Icons.photo_library_outlined, size: 18),
+                  label: const Text('Galeri Saya'),
+                ),
+              ),
+            ] else ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: TextButton.icon(
+                  onPressed: () => context.go(RoutePaths.photobooth),
+                  icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                  label: const Text('Ke Photobooth'),
+                ),
+              ),
+            ],
+          ],
         ),
       ],
     );

@@ -20,7 +20,6 @@ import '../helpers/fake_camera.dart';
 
 AppUser user(String role) => AppUser(id: 'u-$role', name: 'Uji $role', email: 'uji@contoh.id', roleName: role);
 
-/// Repository auth palsu: mencatat panggilan dan menjawab sesuai pengaturan test.
 class FakeAuthRepository implements AuthRepository {
   LoginResult? loginResult;
   ApiException? loginError;
@@ -59,7 +58,6 @@ void main() {
       authRepositoryProvider.overrideWithValue(auth),
       secureTokenStorageProvider.overrideWithValue(storage),
       myMenusProvider.overrideWith((ref) async => menus),
-      // Home User/Admin adalah photobooth: kamera dan katalog diganti versi palsu.
       templatesProvider.overrideWith((ref) async => []),
       galleryPhotosProvider.overrideWith((ref) async => []),
       photoCameraFactoryProvider.overrideWithValue(FakePhotoCamera.new),
@@ -102,11 +100,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(storage.token, 'jwt-user');
-    expect(location(), '/photobooth');
+    expect(location(), '/');
     expect(container.read(sessionProvider).role.backendName, 'User');
+    expect(find.byKey(const Key('floating-bottom-nav')), findsOneWidget);
   });
 
-  testWidgets('login Super Admin masuk ke area Super Admin', (tester) async {
+  testWidgets('login Super Admin masuk ke Home Hub dengan panel Super Admin', (tester) async {
     auth.loginResult = LoginResult(accessToken: 'jwt-sa', user: user('Super Admin'));
     await pumpApp(tester);
     await open(tester, '/login');
@@ -116,7 +115,13 @@ void main() {
     await tester.tap(find.text('Masuk Sekarang'));
     await tester.pumpAndSettle();
 
-    expect(location(), '/super-admin');
+    expect(location(), '/');
+    await tester.scrollUntilVisible(
+      find.text('Panel Super Admin'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Panel Super Admin'), findsOneWidget);
   });
 
   testWidgets('login gagal menampilkan pesan server dan tidak menyimpan token', (tester) async {
@@ -189,8 +194,9 @@ void main() {
     await pumpApp(tester);
 
     expect(auth.meCalls, 1);
-    expect(location(), '/photobooth');
+    expect(location(), '/');
     expect(container.read(sessionProvider).isLoggedIn, isTrue);
+    expect(find.text('Kreator Template'), findsOneWidget);
   });
 
   testWidgets('token ditolak server mengembalikan ke login dengan pesan sesi berakhir', (tester) async {
@@ -232,80 +238,67 @@ void main() {
 
     expect(storage.token, isNull);
     expect(container.read(sessionProvider).isLoggedIn, isFalse);
-    // Navigasi kembali ke versi guest: header publik, bukan drawer area login.
-    expect(find.byKey(const Key('public-menu-open')), findsOneWidget);
-    expect(find.byKey(const Key('app-drawer-open')), findsNothing);
+    expect(find.byKey(const Key('home-login-button')), findsOneWidget);
+    expect(find.byKey(const Key('home-profile-button')), findsNothing);
   });
 
-  testWidgets('menu dari /menus/me tampil di drawer, path tidak dikenal disembunyikan', (tester) async {
+  testWidgets('menu dinamis dari /menus/me tampil di Home Hub, path tidak dikenal disembunyikan', (tester) async {
     storage.token = 'jwt';
     auth.meResult = user('User');
     await pumpApp(tester, menus: const [
       MenuItem(
-        code: 'foto',
-        label: 'Foto',
-        path: '/member',
-        icon: 'camera',
+        code: 'riwayat',
+        label: 'Riwayat',
+        path: '/riwayat',
+        icon: 'riwayat',
         section: MenuSection.utama,
         sortOrder: 10,
         badgeText: 'Live',
       ),
-      MenuItem(code: 'galeri', label: 'Galeri', path: '/galeri', icon: 'galeri', section: MenuSection.utama, sortOrder: 20),
       MenuItem(code: 'aneh', label: 'Fitur Aneh', path: '/fitur-baru', icon: 'menu', section: MenuSection.utama, sortOrder: 30),
     ]);
 
-    // Area login memakai header 48 px dengan tombol hamburger, bukan bar bawah.
-    expect(find.byKey(const Key('app-drawer-open')), findsOneWidget);
-    expect(find.text('Galeri'), findsNothing);
-
-    await tester.tap(find.byKey(const Key('app-drawer-open')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('MENU UTAMA'), findsOneWidget);
-    expect(find.text('Foto'), findsOneWidget);
+    expect(find.byKey(const Key('floating-bottom-nav')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Live'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Live'), findsOneWidget);
-    expect(find.text('Galeri'), findsOneWidget);
     expect(find.text('Fitur Aneh'), findsNothing);
-    expect(find.text('Uji User'), findsOneWidget);
-    expect(find.text('Member Studio'), findsOneWidget);
 
-    await tester.tap(find.text('Galeri'));
+    await tester.tap(find.byKey(const Key('floating-nav-gallery')));
     await tester.pumpAndSettle();
     expect(location(), '/galeri');
-    expect(find.byKey(const Key('app-side-drawer')), findsNothing);
   });
 
-  testWidgets('keluar dari drawer menghapus token dan kembali ke beranda', (tester) async {
+  testWidgets('keluar dari sheet profil menghapus token dan kembali sebagai guest', (tester) async {
     storage.token = 'jwt';
     auth.meResult = user('User');
     await pumpApp(tester);
 
-    await tester.tap(find.byKey(const Key('app-drawer-open')));
+    await tester.tap(find.byKey(const Key('home-profile-button')));
     await tester.pumpAndSettle();
-    // Menu kosong tetap menampilkan pesan seperti web.
-    expect(find.text('Belum ada menu untuk role ini.'), findsOneWidget);
+    expect(find.text('Uji User'), findsOneWidget);
+    expect(find.text('Member Studio'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('app-drawer-logout')));
+    await tester.tap(find.byKey(const Key('profile-logout-button')));
     await tester.pumpAndSettle();
 
     expect(storage.token, isNull);
     expect(location(), '/');
-    expect(find.byKey(const Key('public-nav-masuk')), findsOneWidget);
+    expect(find.byKey(const Key('home-login-button')), findsOneWidget);
   });
 
-  testWidgets('guest membuka menu samping publik lalu pindah ke login', (tester) async {
+  testWidgets('guest mengetuk tab galeri di floating nav diajak masuk lalu pindah ke login', (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.byKey(const Key('public-menu-open')));
+    await tester.tap(find.byKey(const Key('floating-nav-gallery')));
     await tester.pumpAndSettle();
-    final menu = find.byKey(const Key('public-side-menu'));
-    for (final label in ['Beranda', 'Cara Kerja', 'Galeri', 'Paket', 'Masuk', 'Daftar']) {
-      expect(find.descendant(of: menu, matching: find.text(label)), findsOneWidget);
-    }
+    expect(find.text('Galeri Foto Akun'), findsOneWidget);
 
-    await tester.tap(find.descendant(of: menu, matching: find.text('Masuk')));
+    await tester.tap(find.text('Masuk').last);
     await tester.pumpAndSettle();
     expect(location(), '/login');
-    expect(menu, findsNothing);
   });
 }
