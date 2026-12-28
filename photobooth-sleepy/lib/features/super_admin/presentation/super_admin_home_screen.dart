@@ -30,7 +30,7 @@ class SuperAdminHomeScreen extends StatelessWidget {
           maxCrossAxisExtent: 220,
           mainAxisSpacing: 12,
           crossAxisSpacing: 12,
-          childAspectRatio: 1.05,
+          mainAxisExtent: 172,
         ),
         itemCount: _items.length,
         itemBuilder: (context, index) {
@@ -51,7 +51,12 @@ class SuperAdminHomeScreen extends StatelessWidget {
                       child: Icon(icon),
                     ),
                     const Spacer(),
-                    Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
