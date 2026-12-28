@@ -17,20 +17,12 @@ import 'package:photobooth_sleepy/shared/widgets/network_thumbnail.dart';
 
 import '../test/helpers/fake_api.dart';
 
-// Alur utama di device: guest melihat katalog, login sebagai User, photobooth satu
-// template sampai hasil, simpan ke galeri, lalu logout.
-//
-// Semua request dijawab FakeApi, jadi tidak ada data live yang dibuat atau diubah.
-// Kamera memakai versi palsu yang menghasilkan PNG sungguhan supaya composite asli
-// ikut berjalan; capture kamera asli sudah diuji manual di device (Task 5 dan 7).
-
 Uint8List solidPng(int width, int height, int r, int g, int b) {
   final image = img.Image(width: width, height: height, numChannels: 4);
   img.fill(image, color: img.ColorRgba8(r, g, b, 255));
   return img.encodePng(image);
 }
 
-/// Kamera palsu untuk integration test: setiap jepretan berupa PNG valid.
 class PngPhotoCamera implements PhotoCamera {
   int shots = 0;
 
@@ -120,18 +112,8 @@ void main() {
     addTearDown(container.dispose);
 
     String location() => container.read(appRouterProvider).routerDelegate.currentConfiguration.uri.path;
-    Finder bottomNav(String item) => find.byKey(Key('public-nav-$item'));
+    Finder bottomNav(String item) => find.byKey(Key('floating-nav-$item'));
 
-    /// Membuka menu samping publik lalu memilih satu item atau tombolnya.
-    Future<void> tapPublicMenu(String label) async {
-      await tester.tap(find.byKey(const Key('public-menu-open')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.descendant(of: find.byKey(const Key('public-side-menu')), matching: find.text(label)));
-      await tester.pumpAndSettle();
-    }
-
-    /// Menunggu widget muncul. Composite dan decode gambar berjalan di isolate, jadi
-    /// waktu nyata harus ikut berjalan (runAsync), bukan hanya jam palsu test.
     Future<void> pumpUntilFound(Finder finder, {Duration timeout = const Duration(seconds: 30)}) async {
       final end = DateTime.now().add(timeout);
       while (finder.evaluate().isEmpty) {
@@ -160,15 +142,17 @@ void main() {
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const PhotoboothSleepyApp()));
     await tester.pumpAndSettle();
 
-    // 1. Guest membuka katalog template tanpa token.
     expect(location(), '/');
-    await tapVisible(find.text('Katalog Template'));
+    await tester.tap(bottomNav('templates'));
+    await tester.pumpAndSettle();
     expect(location(), '/templates');
     expect(find.text('Strip Klasik'), findsOneWidget);
     expect(sent('GET', '/templates').last.headers['Authorization'], isNull);
 
-    // 2. Login sebagai User lewat form (tombol "Masuk" di menu samping publik).
-    await tapPublicMenu('Masuk');
+    await tester.tap(bottomNav('home'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('home-login-button')));
+    await tester.pumpAndSettle();
     expect(location(), '/login');
     await tester.enterText(find.byKey(const Key('login-email')), 'uji@contoh.id');
     await tester.enterText(find.byKey(const Key('login-password')), 'rahasia123');
@@ -178,9 +162,11 @@ void main() {
 
     expect(sent('POST', '/auth/login').single.data, {'email': 'uji@contoh.id', 'password': 'rahasia123'});
     expect(api.storage.token, 'jwt-user');
-    expect(location(), '/photobooth');
+    expect(location(), '/');
 
-    // 3. Pilih template, foto dua slot, lanjut ke hasil.
+    await tester.tap(bottomNav('booth'));
+    await tester.pumpAndSettle();
+    expect(location(), '/photobooth');
     await pumpUntilFound(find.text('Strip Klasik'));
     expect(sent('GET', '/templates').last.headers['Authorization'], 'Bearer jwt-user');
     await tester.tap(find.text('Strip Klasik'));
@@ -193,7 +179,6 @@ void main() {
     expect(camera.shots, 2);
     expect(find.text('Semua slot terisi'), findsOneWidget);
 
-    // Spinner composite berputar terus, jadi tidak memakai pumpAndSettle di sini.
     await tester.tap(find.text('Lanjut ke Hasil'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -201,7 +186,6 @@ void main() {
     await pumpUntilFound(find.byKey(const Key('result-image')));
     await tester.pumpAndSettle();
 
-    // 4. Simpan ke galeri HP lalu ke galeri akun.
     await tapVisible(find.text('Simpan ke Galeri HP'));
     final (png, name) = deviceSaves.single;
     final saved = img.decodePng(png)!;
@@ -217,14 +201,15 @@ void main() {
     expect((upload.data as FormData).files.single.value.filename, 'photobooth-strip.png');
     await pumpUntilFound(find.text('Tersimpan di Galeri Akun · Lihat'));
 
-    // 5. Logout dari kartu profil di drawer.
-    await tester.tap(find.byKey(const Key('app-drawer-open')));
+    container.read(appRouterProvider).go('/');
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('app-drawer-logout')));
+    await tester.tap(find.byKey(const Key('home-profile-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-logout-button')));
     await tester.pumpAndSettle();
 
     expect(api.storage.token, isNull);
     expect(location(), '/');
-    expect(bottomNav('masuk'), findsOneWidget);
+    expect(find.byKey(const Key('home-login-button')), findsOneWidget);
   });
 }

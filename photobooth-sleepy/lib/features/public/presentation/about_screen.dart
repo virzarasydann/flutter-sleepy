@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/external_url.dart';
 
@@ -11,7 +13,6 @@ const _steps = [
   ('Simpan dan bagikan', 'Hasil bisa disimpan ke galeri atau dibagikan lewat kode QR.'),
 ];
 
-/// Info singkat aplikasi, cara kerja, dan masa berlaku tautan hasil foto.
 class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});
 
@@ -19,7 +20,16 @@ class AboutScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Tentang Aplikasi')),
+      appBar: AppBar(
+        title: const Text('Tentang Aplikasi'),
+        leading: Navigator.of(context).canPop()
+            ? null
+            : IconButton(
+                tooltip: 'Kembali ke Beranda',
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => context.go(RoutePaths.home),
+              ),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

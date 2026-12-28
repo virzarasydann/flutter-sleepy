@@ -2,11 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gal/gal.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_exception.dart';
 
-/// Mengunduh gambar background template (URL lengkap) sebagai byte, untuk composite.
-/// Berupa provider supaya test tidak perlu jaringan.
 final templateBackgroundLoaderProvider = Provider<Future<Uint8List> Function(String url)>((ref) {
   final dio = Dio(BaseOptions(
     connectTimeout: const Duration(seconds: 20),
@@ -29,7 +28,6 @@ final templateBackgroundLoaderProvider = Provider<Future<Uint8List> Function(Str
 
 enum DeviceSaveFailureKind { permissionDenied, unsupported, other }
 
-/// Gagal menyimpan ke galeri HP, dengan pesan siap tampil.
 class DeviceSaveFailure implements Exception {
   const DeviceSaveFailure(this.kind, this.message);
 
@@ -40,14 +38,17 @@ class DeviceSaveFailure implements Exception {
   String toString() => 'DeviceSaveFailure($kind): $message';
 }
 
-/// Menyimpan PNG ke galeri foto HP. Izin diminta dulu bila belum diberikan.
 final deviceGallerySaverProvider = Provider<Future<void> Function(Uint8List png, String name)>(
   (ref) => (png, name) async {
     if (kIsWeb) {
-      throw const DeviceSaveFailure(
-        DeviceSaveFailureKind.unsupported,
-        'Simpan ke galeri hanya tersedia di aplikasi HP.',
+      final opened = await launchUrl(
+        Uri.dataFromBytes(png, mimeType: 'image/png'),
+        mode: LaunchMode.externalApplication,
       );
+      if (!opened) {
+        throw const DeviceSaveFailure(DeviceSaveFailureKind.other, 'Gagal mengunduh foto di browser.');
+      }
+      return;
     }
     try {
       if (!await Gal.hasPermission() && !await Gal.requestPermission()) {
