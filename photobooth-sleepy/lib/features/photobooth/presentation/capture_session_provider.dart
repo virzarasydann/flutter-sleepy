@@ -5,10 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../templates/domain/template.dart';
 import '../domain/capture_session.dart';
 
-/// Sesi foto yang sedang berjalan, null bila belum memilih template.
-///
-/// Sengaja tidak terikat ke route maupun sesi login: pindah halaman, aplikasi
-/// masuk background, atau token kedaluwarsa tidak menghapus foto yang sudah diambil.
+// Sengaja tidak autoDispose agar foto tidak hilang saat pindah halaman atau sesi berakhir.
 class CaptureSessionController extends Notifier<CaptureSession?> {
   @override
   CaptureSession? build() => null;
@@ -21,7 +18,6 @@ class CaptureSessionController extends Notifier<CaptureSession?> {
 
   void cancelRetake() => state = _require().cancelRetake();
 
-  /// Mengakhiri sesi dan membuang semua foto.
   void clear() => state = null;
 
   CaptureSession _require() {
