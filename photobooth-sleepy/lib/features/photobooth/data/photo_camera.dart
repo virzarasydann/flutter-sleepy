@@ -7,7 +7,6 @@ enum CameraLens { front, back }
 
 enum CameraFailureKind { permissionDenied, noCamera, other }
 
-/// Kamera gagal dibuka atau dipakai, sudah dalam bahasa yang siap tampil.
 class CameraFailure implements Exception {
   const CameraFailure(this.kind, this.message);
 
@@ -18,30 +17,22 @@ class CameraFailure implements Exception {
   String toString() => 'CameraFailure($kind): $message';
 }
 
-/// Kamera yang dipakai layar photobooth. Berupa interface supaya test bisa memakai kamera palsu.
 abstract class PhotoCamera {
   Future<List<CameraLens>> availableLenses();
 
-  /// Membuka lensa [lens]; kamera yang sedang terbuka ditutup dulu.
   Future<void> open(CameraLens lens);
 
-  /// Rasio lebar/tinggi pratinjau saat HP tegak.
   double get previewAspectRatio;
 
-  /// Pratinjau langsung. Kamera depan sudah di-mirror oleh plugin (seperti cermin),
-  /// sedangkan file hasil [takePicture] tidak di-mirror.
   Widget buildPreview();
 
-  /// Mengambil foto dan mengembalikan byte JPEG.
   Future<Uint8List> takePicture();
 
   Future<void> close();
 }
 
-/// Pembuat kamera untuk layar photobooth. Test menggantinya dengan kamera palsu.
 final photoCameraFactoryProvider = Provider<PhotoCamera Function()>((ref) => DevicePhotoCamera.new);
 
-/// Kamera device lewat plugin `camera`.
 class DevicePhotoCamera implements PhotoCamera {
   List<CameraDescription>? _cameras;
   CameraController? _controller;
@@ -49,7 +40,6 @@ class DevicePhotoCamera implements PhotoCamera {
   @override
   Future<List<CameraLens>> availableLenses() async {
     final lenses = {for (final camera in await _list()) _lensOf(camera)};
-    // Kamera depan didahulukan karena menjadi bawaan photobooth.
     return [for (final lens in CameraLens.values) if (lenses.contains(lens)) lens];
   }
 
@@ -77,8 +67,7 @@ class DevicePhotoCamera implements PhotoCamera {
     _controller = controller;
   }
 
-  // Mengunci orientasi foto hanya tambahan. Browser desktop menolaknya (NotSupportedError,
-  // butuh layar penuh), dan itu tidak boleh membuat kamera yang sudah menyala ditutup.
+  // Browser desktop menolak kunci orientasi di luar layar penuh; abaikan agar pratinjau tetap aktif.
   static Future<void> _lockPortrait(CameraController controller) async {
     try {
       await controller.lockCaptureOrientation(DeviceOrientation.portraitUp);
@@ -129,8 +118,6 @@ class DevicePhotoCamera implements PhotoCamera {
     return camera.lensDirection == CameraLensDirection.front ? CameraLens.front : CameraLens.back;
   }
 
-  // Kode error izin dari plugin: Android `CameraAccessDenied`, iOS juga
-  // `CameraAccessDeniedWithoutPrompt` dan `CameraAccessRestricted`.
   static CameraFailure _failureFrom(CameraException error) {
     final code = error.code;
     if (code.startsWith('CameraAccessDenied') || code == 'CameraAccessRestricted') {
