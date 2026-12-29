@@ -435,6 +435,33 @@ void main() {
       expect(find.text('Detail Log AI'), findsOneWidget);
     });
 
+    testWidgets('jawaban server bukan daftar tampil sebagai belum ada data', (tester) async {
+      routes['GET /histories-log-ai'] = ('This action returns all historiesLogAi', 200);
+      await pumpApp(tester);
+      await open(tester, '/super-admin/history-log');
+
+      expect(find.text('Belum ada data.'), findsOneWidget);
+      expect(find.text('Gagal memuat data'), findsNothing);
+    });
+
+    testWidgets('pencarian log tanpa hasil', (tester) async {
+      await pumpApp(tester);
+      await open(tester, '/super-admin/history-log');
+
+      await tester.enterText(find.byKey(const Key('admin-search')), 'xyz');
+      await tester.pumpAndSettle();
+      expect(find.text('Log tidak ditemukan.'), findsOneWidget);
+    });
+
+    testWidgets('server error tetap tampil dengan tombol coba lagi', (tester) async {
+      routes['GET /histories-log-ai'] = ({'message': 'Internal server error'}, 500);
+      await pumpApp(tester);
+      await open(tester, '/super-admin/history-log');
+
+      expect(find.text('Gagal memuat data'), findsOneWidget);
+      expect(find.text('Coba Lagi'), findsOneWidget);
+    });
+
     testWidgets('log AI hanya untuk Super Admin: Admin diarahkan keluar tanpa memuat log', (tester) async {
       await pumpApp(tester, role: 'Admin');
       await open(tester, '/super-admin/history-log');

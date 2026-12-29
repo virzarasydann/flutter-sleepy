@@ -18,4 +18,7 @@ class AppConfig {
     'PUBLIC_RESULT_BASE_URL',
     defaultValue: 'https://prithalize.my.id',
   );
+
+  // mode demo log AI
+  static const bool demoLogAi = bool.fromEnvironment('DEMO_LOG_AI');
 }
