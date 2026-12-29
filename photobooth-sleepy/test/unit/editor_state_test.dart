@@ -3,11 +3,11 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photobooth_sleepy/features/editor/domain/editor_state.dart';
-import 'package:photobooth_sleepy/features/editor/domain/slot_region_detect.dart';
-import 'package:photobooth_sleepy/features/templates/data/templates_repository.dart';
-import 'package:photobooth_sleepy/features/templates/domain/slot_config.dart';
-import 'package:photobooth_sleepy/features/templates/domain/template.dart';
+import 'package:photobooth_sleepy/features/editor/models/editor_state.dart';
+import 'package:photobooth_sleepy/features/editor/models/slot_region_detect.dart';
+import 'package:photobooth_sleepy/features/templates/repositories/templates_repository.dart';
+import 'package:photobooth_sleepy/features/templates/models/slot_config.dart';
+import 'package:photobooth_sleepy/features/templates/models/template.dart';
 
 import '../helpers/fake_api.dart';
 

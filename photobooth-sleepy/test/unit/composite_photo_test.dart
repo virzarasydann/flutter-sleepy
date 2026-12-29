@@ -3,8 +3,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:photobooth_sleepy/features/photobooth/domain/composite_photo.dart';
-import 'package:photobooth_sleepy/features/templates/domain/slot_config.dart';
+import 'package:photobooth_sleepy/features/photobooth/models/composite_photo.dart';
+import 'package:photobooth_sleepy/features/templates/models/slot_config.dart';
 
 const red = (255, 0, 0);
 const blue = (0, 0, 255);

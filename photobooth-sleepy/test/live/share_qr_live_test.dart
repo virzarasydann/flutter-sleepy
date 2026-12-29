@@ -21,10 +21,10 @@ import 'package:photobooth_sleepy/core/config/app_config.dart';
 import 'package:photobooth_sleepy/core/network/api_client.dart';
 import 'package:photobooth_sleepy/core/network/api_exception.dart';
 import 'package:photobooth_sleepy/core/utils/share_link.dart';
-import 'package:photobooth_sleepy/features/auth/data/auth_repository.dart';
-import 'package:photobooth_sleepy/features/gallery/data/galleries_repository.dart';
-import 'package:photobooth_sleepy/features/photobooth/domain/composite_photo.dart';
-import 'package:photobooth_sleepy/features/templates/domain/slot_config.dart';
+import 'package:photobooth_sleepy/features/auth/repositories/auth_repository.dart';
+import 'package:photobooth_sleepy/features/gallery/repositories/galleries_repository.dart';
+import 'package:photobooth_sleepy/features/photobooth/models/composite_photo.dart';
+import 'package:photobooth_sleepy/features/templates/models/slot_config.dart';
 
 import '../helpers/fake_api.dart';
 

@@ -11,12 +11,12 @@ import 'package:photobooth_sleepy/app.dart';
 import 'package:photobooth_sleepy/core/network/api_client.dart';
 import 'package:photobooth_sleepy/core/router/app_router.dart';
 import 'package:photobooth_sleepy/core/storage/secure_token_storage.dart';
-import 'package:photobooth_sleepy/features/auth/data/auth_repository.dart';
-import 'package:photobooth_sleepy/features/auth/domain/app_user.dart';
-import 'package:photobooth_sleepy/features/editor/data/background_picker.dart';
-import 'package:photobooth_sleepy/features/editor/domain/slot_region_detect.dart';
-import 'package:photobooth_sleepy/features/editor/presentation/editor_providers.dart';
-import 'package:photobooth_sleepy/features/photobooth/data/result_io.dart';
+import 'package:photobooth_sleepy/features/auth/repositories/auth_repository.dart';
+import 'package:photobooth_sleepy/features/auth/models/app_user.dart';
+import 'package:photobooth_sleepy/features/editor/repositories/background_picker.dart';
+import 'package:photobooth_sleepy/features/editor/models/slot_region_detect.dart';
+import 'package:photobooth_sleepy/features/editor/ui/editor_providers.dart';
+import 'package:photobooth_sleepy/features/photobooth/repositories/result_io.dart';
 import 'package:photobooth_sleepy/shared/widgets/app_shell.dart';
 import 'package:photobooth_sleepy/shared/widgets/network_thumbnail.dart';
 

@@ -11,8 +11,8 @@ import 'package:photobooth_sleepy/core/network/api_client.dart';
 import 'package:photobooth_sleepy/core/router/app_router.dart';
 import 'package:photobooth_sleepy/core/storage/secure_token_storage.dart';
 import 'package:photobooth_sleepy/core/utils/app_settings.dart';
-import 'package:photobooth_sleepy/features/photobooth/data/photo_camera.dart';
-import 'package:photobooth_sleepy/features/photobooth/data/result_io.dart';
+import 'package:photobooth_sleepy/features/photobooth/repositories/photo_camera.dart';
+import 'package:photobooth_sleepy/features/photobooth/repositories/result_io.dart';
 import 'package:photobooth_sleepy/shared/widgets/network_thumbnail.dart';
 
 import '../test/helpers/fake_api.dart';

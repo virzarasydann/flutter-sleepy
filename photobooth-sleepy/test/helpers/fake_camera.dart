@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:photobooth_sleepy/features/photobooth/data/photo_camera.dart';
+import 'package:photobooth_sleepy/features/photobooth/repositories/photo_camera.dart';
 
 /// Kamera palsu: langsung siap, setiap jepretan menghasilkan byte berbeda.
 class FakePhotoCamera implements PhotoCamera {

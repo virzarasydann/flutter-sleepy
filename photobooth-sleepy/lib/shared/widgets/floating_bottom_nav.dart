@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/router/route_paths.dart';
 import '../../core/theme/app_theme.dart';
-import '../../features/auth/presentation/session_provider.dart';
+import '../../features/auth/ui/session_provider.dart';
 
 class _NavDestination {
   const _NavDestination({

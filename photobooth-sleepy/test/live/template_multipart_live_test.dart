@@ -15,10 +15,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:photobooth_sleepy/core/auth/role.dart';
 import 'package:photobooth_sleepy/core/network/api_client.dart';
-import 'package:photobooth_sleepy/features/auth/data/auth_repository.dart';
-import 'package:photobooth_sleepy/features/templates/data/templates_repository.dart';
-import 'package:photobooth_sleepy/features/templates/domain/slot_config.dart';
-import 'package:photobooth_sleepy/features/templates/domain/template.dart';
+import 'package:photobooth_sleepy/features/auth/repositories/auth_repository.dart';
+import 'package:photobooth_sleepy/features/templates/repositories/templates_repository.dart';
+import 'package:photobooth_sleepy/features/templates/models/slot_config.dart';
+import 'package:photobooth_sleepy/features/templates/models/template.dart';
 
 import '../helpers/fake_api.dart';
 

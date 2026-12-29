@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photobooth_sleepy/features/photobooth/domain/capture_session.dart';
-import 'package:photobooth_sleepy/features/templates/domain/slot_config.dart';
-import 'package:photobooth_sleepy/features/templates/domain/template.dart';
+import 'package:photobooth_sleepy/features/photobooth/models/capture_session.dart';
+import 'package:photobooth_sleepy/features/templates/models/slot_config.dart';
+import 'package:photobooth_sleepy/features/templates/models/template.dart';
 
 PhotoboothTemplate templateWithSlots(String id, List<int> slotIndexes) {
   return PhotoboothTemplate(

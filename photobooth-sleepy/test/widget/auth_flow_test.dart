@@ -6,12 +6,12 @@ import 'package:photobooth_sleepy/app.dart';
 import 'package:photobooth_sleepy/core/network/api_exception.dart';
 import 'package:photobooth_sleepy/core/router/app_router.dart';
 import 'package:photobooth_sleepy/core/storage/secure_token_storage.dart';
-import 'package:photobooth_sleepy/features/auth/data/auth_repository.dart';
-import 'package:photobooth_sleepy/features/auth/domain/app_user.dart';
-import 'package:photobooth_sleepy/features/auth/presentation/session_provider.dart';
-import 'package:photobooth_sleepy/features/gallery/presentation/gallery_screen.dart';
-import 'package:photobooth_sleepy/features/photobooth/data/photo_camera.dart';
-import 'package:photobooth_sleepy/features/templates/presentation/templates_provider.dart';
+import 'package:photobooth_sleepy/features/auth/repositories/auth_repository.dart';
+import 'package:photobooth_sleepy/features/auth/models/app_user.dart';
+import 'package:photobooth_sleepy/features/auth/ui/session_provider.dart';
+import 'package:photobooth_sleepy/features/gallery/ui/gallery_screen.dart';
+import 'package:photobooth_sleepy/features/photobooth/repositories/photo_camera.dart';
+import 'package:photobooth_sleepy/features/templates/ui/templates_provider.dart';
 import 'package:photobooth_sleepy/shared/models/menu_item.dart';
 import 'package:photobooth_sleepy/shared/widgets/app_shell.dart';
 

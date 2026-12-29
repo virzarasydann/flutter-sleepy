@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:photobooth_sleepy/features/editor/domain/slot_region_detect.dart';
+import 'package:photobooth_sleepy/features/editor/models/slot_region_detect.dart';
 
 /// Gambar RGBA buatan di memori. Seluruhnya [fill], lalu kotak-kotak di [boxes] diwarnai.
 Uint8List canvas(

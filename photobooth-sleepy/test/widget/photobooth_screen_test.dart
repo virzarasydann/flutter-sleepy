@@ -9,9 +9,9 @@ import 'package:photobooth_sleepy/core/network/api_client.dart';
 import 'package:photobooth_sleepy/core/router/app_router.dart';
 import 'package:photobooth_sleepy/core/storage/secure_token_storage.dart';
 import 'package:photobooth_sleepy/core/utils/app_settings.dart';
-import 'package:photobooth_sleepy/features/auth/presentation/session_provider.dart';
-import 'package:photobooth_sleepy/features/photobooth/data/photo_camera.dart';
-import 'package:photobooth_sleepy/features/photobooth/presentation/capture_session_provider.dart';
+import 'package:photobooth_sleepy/features/auth/ui/session_provider.dart';
+import 'package:photobooth_sleepy/features/photobooth/repositories/photo_camera.dart';
+import 'package:photobooth_sleepy/features/photobooth/ui/capture_session_provider.dart';
 import 'package:photobooth_sleepy/shared/widgets/app_shell.dart';
 import 'package:photobooth_sleepy/shared/widgets/network_thumbnail.dart';
 
