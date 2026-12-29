@@ -13,8 +13,6 @@ import 'super_admin_providers.dart';
 import 'widgets/admin_form_sheet.dart';
 import 'widgets/admin_page.dart';
 
-/// Path route web yang bisa dipilih untuk menu, sama dengan daftar route di router web
-/// (tanpa parameter, tanpa halaman khusus tamu).
 const webMenuPaths = [
   '/',
   '/about',
@@ -35,7 +33,6 @@ const webMenuPaths = [
   '/user',
 ];
 
-/// Pilihan ikon menu, sama dengan form web.
 const menuIconOptions = {
   'camera': 'Kamera (camera)',
   'galeri': 'Galeri (galeri)',
@@ -55,8 +52,6 @@ String sectionLabel(MenuSection section) => switch (section) {
 
 final _menuCode = RegExp(r'^[a-z0-9_]+$');
 
-/// Manajemen Menu: menu sidebar per role. Mengubah menu hanya mengubah navigasi,
-/// akses halaman dan API tetap diatur role.
 class MenusScreen extends ConsumerStatefulWidget {
   const MenusScreen({super.key});
 
@@ -71,7 +66,6 @@ class _MenusScreenState extends ConsumerState<MenusScreen> {
 
   AdminRepository get _repository => ref.read(adminRepositoryProvider);
 
-  // Navigasi aplikasi ikut dimuat ulang supaya perubahan menu langsung terlihat.
   void _menusChanged() {
     ref.invalidate(menusProvider);
     ref.invalidate(myMenusProvider);
@@ -169,7 +163,6 @@ class _MenusScreenState extends ConsumerState<MenusScreen> {
             initialValue: path,
             decoration: InputDecoration(
               labelText: 'Path Route',
-              // Path yang belum dipetakan tetap boleh disimpan untuk web, tapi tidak tampil di HP.
               helperText: mobileRouteForWebPath(path) == null ? 'Path ini belum dikenal aplikasi mobile.' : null,
             ),
             items: [for (final value in paths) DropdownMenuItem(value: value, child: Text(value))],
