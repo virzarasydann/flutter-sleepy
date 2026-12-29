@@ -68,7 +68,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Tekan shutter lalu tunggu countdown bawaan 3 detik selesai.
   Future<void> shoot(WidgetTester tester) async {
     await tester.tap(find.byKey(const Key('shutter-button')));
     await tester.pump(const Duration(seconds: 3));
@@ -163,7 +162,6 @@ void main() {
     await tester.pump();
     expect(settingsCalls, 1);
 
-    // Setelah izin diberikan, kembali dari pengaturan membuka kamera lagi.
     camera.openError = null;
     for (final state in [
       AppLifecycleState.inactive,
@@ -240,5 +238,34 @@ void main() {
     expect(container.read(captureSessionProvider), isNull);
     expect(location(), '/photobooth');
     expect(find.text('Pilih Template'), findsOneWidget);
+  });
+
+  testWidgets('countdown dapat dibatalkan dengan tombol batal di posisi shutter', (tester) async {
+    await pumpApp(tester);
+    await open(tester, '/photobooth?template=t1');
+
+    await tester.tap(find.byKey(const Key('shutter-button')));
+    await tester.pump();
+    expect(countdown(tester), '3');
+
+    await tester.tap(find.byKey(const Key('cancel-countdown-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('countdown-number')), findsNothing);
+    expect(camera.shots, 0);
+  });
+
+  testWidgets('mode landscape menampilkan carousel template dan kamera 2 kolom tanpa overflow', (tester) async {
+    await pumpApp(tester);
+    tester.view.physicalSize = const Size(2400, 1080);
+    await open(tester, '/photobooth');
+
+    expect(find.text('Pilih Template'), findsOneWidget);
+    expect(find.text('Pakai Frame Ini'), findsOneWidget);
+
+    await tester.tap(find.text('Pakai Frame Ini'));
+    await tester.pumpAndSettle();
+    expect(location(), '/photobooth?template=t1');
+    expect(find.byKey(const Key('fake-camera-preview')), findsOneWidget);
+    expect(find.byKey(const Key('shutter-button')), findsOneWidget);
   });
 }

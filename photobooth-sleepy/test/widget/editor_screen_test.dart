@@ -38,7 +38,6 @@ class _FakeAuth implements AuthRepository {
       throw UnimplementedError();
 }
 
-/// Bingkai 300x600: dasar hijau, dua kotak putih, dan satu lubang transparan.
 Uint8List frame({bool allWhite = false}) {
   final image = img.Image(width: 300, height: 600, numChannels: 4);
   img.fill(image, color: allWhite ? img.ColorRgba8(255, 255, 255, 255) : img.ColorRgba8(30, 80, 50, 255));
@@ -91,7 +90,6 @@ void main() {
       authRepositoryProvider.overrideWithValue(_FakeAuth(role)),
       myMenusProvider.overrideWith((ref) async => const []),
       networkImageFactoryProvider.overrideWithValue((url) => MemoryImage(Uint8List(0))),
-      // Deteksi langsung di test, tanpa isolate.
       editorImageToolsProvider.overrideWithValue(EditorImageTools(
         decode: (bytes) async => SlotDetectionImage.decode(bytes),
         detect: (image, x, y) async => image.detect(x, y),
@@ -110,8 +108,6 @@ void main() {
 
   GoRouter router() => container.read(appRouterProvider);
 
-  // Request yang dihitung test hanya yang terjadi sejak navigasi ini,
-  // bukan dari halaman home role saat aplikasi dibuka.
   Future<void> open(WidgetTester tester, String path, {Object? extra}) async {
     requests.clear();
     router().go(path, extra: extra);
@@ -125,7 +121,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Ketuk gambar di koordinat piksel asli (gambar uji 300 piksel lebarnya).
   Future<void> tapImageAt(WidgetTester tester, double x, double y) async {
     final rect = tester.getRect(find.byKey(const Key('editor-background')));
     final scale = rect.width / 300;
@@ -140,7 +135,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Panel bawah pendek; isi form di bawah harus digulir dulu supaya dibangun.
   Future<void> scrollDetailsTo(WidgetTester tester, Finder finder) async {
     final panel = find.descendant(
       of: find.byType(TabBarView),
@@ -187,7 +181,6 @@ void main() {
 
     await tap(tester, find.text('Pilih Gambar Template'));
     expect(find.byKey(const Key('editor-background')), findsOneWidget);
-    // Layar memperkecil gambar; koordinat tetap piksel asli.
     expect(canvasScale(tester), lessThan(1));
 
     await tapImageAt(tester, 150, 100);
@@ -197,7 +190,6 @@ void main() {
     expect(find.text('x 20 · y 20 · 260×250'), findsOneWidget);
     expect(find.text('x 100 · y 480 · 100×90'), findsOneWidget);
 
-    // Ketuk area berwarna hanya memberi petunjuk, tidak membuat slot.
     await tapImageAt(tester, 10, 10);
     expect(find.text('Ketuk area putih atau transparan pada gambar untuk membuat slot.'), findsOneWidget);
     expect(find.text('Slot (2)'), findsOneWidget);
@@ -205,7 +197,6 @@ void main() {
     await openDetails(tester);
     await tester.enterText(find.byKey(const Key('template-name')), 'Strip Pesta');
     await tester.enterText(find.byKey(const Key('template-description')), 'Untuk acara kantor');
-    // Admin tidak mengatur status dan akses, sama seperti web.
     await scrollDetailsTo(tester, find.text('Status dan akses template diatur oleh Super Admin.'));
     expect(find.byKey(const Key('template-status')), findsNothing);
     await tap(tester, find.byKey(const Key('editor-save')));
@@ -261,14 +252,12 @@ void main() {
     await tapImageAt(tester, 150, 100);
     expect(find.text('x 20 · y 20 · 260×250'), findsOneWidget);
     final scale = canvasScale(tester);
-    // Jarak geser dalam piksel asli, cukup jauh di layar untuk melewati batas mulai drag.
     final shift = (60 / scale).roundToDouble();
 
     await tester.drag(find.byKey(const Key('slot-body-1')), Offset(0, shift * scale));
     await tester.pumpAndSettle();
     expect(find.text('x 20 · y ${20 + shift.toInt()} · 260×250'), findsOneWidget);
 
-    // Tarik handle kanan bawah ke kiri: lebar berkurang, posisi kiri atas tetap.
     await tester.drag(find.byKey(const Key('slot-handle-1-bottomRight')), Offset(-shift * scale, 0));
     await tester.pumpAndSettle();
     expect(find.text('x 20 · y ${20 + shift.toInt()} · ${260 - shift.toInt()}×250'), findsOneWidget);
@@ -280,7 +269,6 @@ void main() {
     await tap(tester, find.text('Pilih Gambar Template'));
 
     await tap(tester, find.text('Kotak'));
-    // Ukuran bawaan web untuk gambar 300x600.
     expect(find.text('x 16 · y 16 · 135×101'), findsOneWidget);
     await tap(tester, find.text('Bulat'));
     expect(find.text('Slot 2 · Bulat'), findsOneWidget);
@@ -348,11 +336,9 @@ void main() {
     expect(find.text('Strip Lama'), findsOneWidget);
     expect(find.text('Strip Terbit'), findsOneWidget);
 
-    // Template published milik Admin tidak bisa dihapus dan tidak ada pilihan status.
     await tap(tester, find.byKey(const Key('template-menu-t2')));
     expect(find.text('Hapus'), findsNothing);
     expect(find.text('Jadikan Draft'), findsNothing);
-    // Ketuk di luar menu, di area isi halaman (di bawah header 48 px shell).
     await tester.tapAt(const Offset(5, 400));
     await tester.pumpAndSettle();
 
@@ -389,7 +375,7 @@ void main() {
     await pumpApp(tester, role: 'User');
     await open(tester, '/editor');
 
-    expect(router().routerDelegate.currentConfiguration.uri.path, '/photobooth');
+    expect(router().routerDelegate.currentConfiguration.uri.path, '/');
     expect(find.text('Editor Template'), findsNothing);
   });
 }

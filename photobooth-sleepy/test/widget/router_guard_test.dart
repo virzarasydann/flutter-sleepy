@@ -24,7 +24,6 @@ SessionState sessionFor(Role role) {
 void main() {
   late ValueNotifier<SessionState> session;
 
-  // Spinner splash berputar terus, jadi pumpAndSettle hanya dipakai di luar pemulihan sesi.
   Future<void> settle(WidgetTester tester) async {
     if (session.value.isRestoring) {
       await tester.pump();
@@ -39,14 +38,11 @@ void main() {
     final router = createAppRouter(session: session);
     addTearDown(router.dispose);
     addTearDown(session.dispose);
-    // App shell membaca sesi dan menu dari Riverpod, jadi keduanya diisi tetap.
     await tester.pumpWidget(ProviderScope(
       overrides: [
         myMenusProvider.overrideWith((ref) async => []),
-        // Home User/Admin adalah photobooth: kamera dan katalog diganti versi palsu.
         templatesProvider.overrideWith((ref) async => []),
         galleryPhotosProvider.overrideWith((ref) async => []),
-        // Layar Super Admin memuat data; test guard tidak boleh menghubungi server.
         usersProvider.overrideWith((ref) async => []),
         rolesProvider.overrideWith((ref) async => []),
         photoCameraFactoryProvider.overrideWithValue(FakePhotoCamera.new),
@@ -81,7 +77,7 @@ void main() {
     final router = await pumpRouter(tester, sessionFor(Role.user));
 
     expect(await open(tester, router, '/editor'), Role.user.homePath);
-    expect(Role.user.homePath, '/photobooth');
+    expect(Role.user.homePath, '/');
   });
 
   testWidgets('Admin membuka editor lolos', (tester) async {
@@ -104,10 +100,10 @@ void main() {
 
   testWidgets('user login membuka login diarahkan ke home role-nya', (tester) async {
     final router = await pumpRouter(tester, sessionFor(Role.user));
-    expect(await open(tester, router, '/login'), '/photobooth');
+    expect(await open(tester, router, '/login'), '/');
 
     session.value = sessionFor(Role.superAdmin);
-    expect(await open(tester, router, '/register'), '/super-admin');
+    expect(await open(tester, router, '/register'), '/');
   });
 
   testWidgets('guest tetap bisa membuka halaman hasil share dari QR', (tester) async {
@@ -123,7 +119,7 @@ void main() {
     session.value = sessionFor(Role.admin);
     await tester.pumpAndSettle();
 
-    expect(path(router), '/photobooth');
+    expect(path(router), '/');
   });
 
   testWidgets('deep link yang dibuka saat pemulihan tetap dituju sesudahnya', (tester) async {
@@ -155,7 +151,6 @@ void main() {
     session.value = const SessionState.guest(expired: true);
     await tester.pumpAndSettle();
 
-    // Penting untuk alur foto: foto yang sudah diambil tidak hilang karena pindah layar paksa.
     expect(path(router), '/photobooth');
   });
 

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/provider_retry.dart';
@@ -8,13 +10,11 @@ import '../../../shared/widgets/status_view.dart';
 import '../data/package_repository.dart';
 import '../domain/package_item.dart';
 
-/// Daftar paket dari `GET /package`, apa adanya dari server.
 final packagesProvider = FutureProvider<List<PackageItem>>(
   (ref) => ref.watch(packageRepositoryProvider).list(),
   retry: noRetry,
 );
 
-/// Halaman paket sewa photobooth. Hanya menampilkan paket; pembayaran belum ada di backend.
 class PackageScreen extends ConsumerWidget {
   const PackageScreen({super.key});
 
@@ -23,12 +23,20 @@ class PackageScreen extends ConsumerWidget {
     final packages = ref.watch(packagesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Paket Sewa')),
+      appBar: AppBar(
+        title: const Text('Paket Sewa'),
+        leading: Navigator.of(context).canPop()
+            ? null
+            : IconButton(
+                tooltip: 'Kembali ke Beranda',
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => context.go(RoutePaths.home),
+              ),
+      ),
       body: packages.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => StatusView.error(error, onRetry: () => ref.invalidate(packagesProvider)),
         data: (items) {
-          // Paket nonaktif disimpan untuk admin, tidak ditawarkan ke pengunjung.
           final active = items.where((item) => item.status == PackageStatus.aktif).toList();
           if (active.isEmpty) {
             return const StatusView(
@@ -90,7 +98,6 @@ class _PackageCard extends StatelessWidget {
               Text(item.description, style: textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
             ],
             const SizedBox(height: 12),
-            // Wrap supaya harga panjang dan satuan turun baris di layar sempit, bukan overflow.
             Wrap(
               spacing: 6,
               crossAxisAlignment: WrapCrossAlignment.end,
