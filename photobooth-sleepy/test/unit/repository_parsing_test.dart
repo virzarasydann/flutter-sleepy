@@ -478,5 +478,15 @@ void main() {
       expect(log.prompt, 'Halo');
       expect(log.responses, 'Hai!');
     });
+
+    test('log AI kosong bila jawaban server bukan daftar', () async {
+      final api = FakeApi(token: 'sa');
+      final repository = AdminRepository(api.client);
+
+      for (final body in ['This action returns all historiesLogAi', null, {'message': 'ok', 'data': []}]) {
+        api.reply(body);
+        expect(await repository.aiLogs(), isEmpty);
+      }
+    });
   });
 }

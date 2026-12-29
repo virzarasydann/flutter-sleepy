@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
+import 'ring_spinner.dart';
 
 /// Pembuat ImageProvider untuk gambar dari server. Bawaannya memakai cache disk;
 /// test menggantinya supaya tidak ada request jaringan.
@@ -33,9 +34,17 @@ class NetworkThumbnail extends ConsumerWidget {
       fit: fit,
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
         if (wasSynchronouslyLoaded || frame != null) return child;
-        return _placeholder(placeholderIcon);
+        return _loading();
       },
       errorBuilder: (context, error, stackTrace) => _placeholder(Icons.broken_image_outlined),
+    );
+  }
+
+  // spinner saat loading
+  Widget _loading() {
+    return const ColoredBox(
+      color: AppColors.mint,
+      child: Center(child: RingSpinner(size: 28)),
     );
   }
 

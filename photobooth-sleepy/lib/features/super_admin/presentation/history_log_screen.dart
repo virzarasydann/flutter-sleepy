@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/notice_banner.dart';
 import '../../auth/domain/app_user.dart';
+import '../data/demo_ai_logs.dart';
 import '../domain/ai_log.dart';
 import 'super_admin_providers.dart';
 import 'widgets/admin_page.dart';
@@ -25,7 +27,10 @@ class _HistoryLogScreenState extends ConsumerState<HistoryLogScreen> {
     final logs = ref.watch(aiLogsProvider);
     // Nama pengguna pelengkap saja: bila gagal dimuat, log tetap tampil.
     final users = ref.watch(usersProvider);
-    final names = {for (final user in users.value ?? const <AppUser>[]) user.id: user.name};
+    final names = {
+      if (AppConfig.demoLogAi) ...demoUserNames,
+      for (final user in users.value ?? const <AppUser>[]) user.id: user.name,
+    };
     String nameOf(String? userId) => names[userId] ?? 'Pengguna tidak dikenal';
 
     return AdminPage<List<AiLog>>(
@@ -40,10 +45,12 @@ class _HistoryLogScreenState extends ConsumerState<HistoryLogScreen> {
       },
       onSearch: (value) => setState(() => _query = value.trim().toLowerCase()),
       searchHint: 'Cari isi percakapan atau nama',
-      notice: users.hasError
-          ? ('Nama pengguna gagal dimuat, sementara ditampilkan "Pengguna tidak dikenal".', NoticeVariant.info)
-          : null,
-      emptyText: 'Belum ada riwayat percakapan dengan AI.',
+      notice: AppConfig.demoLogAi
+          ? ('Data contoh untuk demo.', NoticeVariant.info)
+          : users.hasError
+              ? ('Nama pengguna gagal dimuat, sementara ditampilkan "Pengguna tidak dikenal".', NoticeVariant.info)
+              : null,
+      emptyText: _query.isEmpty ? 'Belum ada data.' : 'Log tidak ditemukan.',
       stats: (list) => [
         AdminStat('TOTAL LOG', 'Total percakapan dengan AI', list.length),
         AdminStat('PENGGUNA', 'Pengguna yang pernah chat AI', list.map((log) => log.userId).toSet().length),

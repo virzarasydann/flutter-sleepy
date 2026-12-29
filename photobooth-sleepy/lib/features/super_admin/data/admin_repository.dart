@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../shared/models/menu_item.dart';
 import '../../auth/domain/app_user.dart';
 import '../domain/ai_log.dart';
 import '../domain/role_item.dart';
+import 'demo_ai_logs.dart';
 
 /// Endpoint `/menus`, `/users`, `/roles`, dan `/histories-log-ai`.
 /// Semua khusus Super Admin, kecuali [myMenus] yang dipakai semua user login.
@@ -107,7 +109,14 @@ class AdminRepository {
 
   // ---- Histories log AI ----
 
-  Future<List<AiLog>> aiLogs() => _list('/histories-log-ai', AiLog.fromJson);
+  Future<List<AiLog>> aiLogs() async {
+    if (AppConfig.demoLogAi) return demoAiLogs;
+    final body = await _api.get('/histories-log-ai');
+    // array atau { data: [] }
+    final list = body is Map ? body['data'] : body;
+    // bukan daftar = kosong
+    return readMapList(list).map(AiLog.fromJson).toList();
+  }
 
   Future<AiLog> aiLog(String id) async {
     return AiLog.fromJson(requireMap(await _api.get(_path('/histories-log-ai', id))));
