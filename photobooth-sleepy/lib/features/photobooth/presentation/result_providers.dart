@@ -10,9 +10,6 @@ import '../data/result_io.dart';
 import '../domain/composite_photo.dart';
 import 'capture_session_provider.dart';
 
-/// Hasil composite dari sesi foto yang lengkap, atau null bila sesi belum lengkap.
-///
-/// Dihitung ulang hanya bila sesi berubah (misal ada slot yang difoto ulang).
 final compositeResultProvider = FutureProvider<ResultFiles?>((ref) async {
   final session = ref.watch(captureSessionProvider);
   if (session == null || !session.isComplete) return null;
@@ -36,8 +33,7 @@ String _messageOf(Object error) => error is ApiException ? error.message : 'Terj
 
 enum SharePhase { idle, uploading, uploadingOriginal, done, failed }
 
-/// Keadaan share QR. [upload] tetap disimpan setelah berhasil supaya retry hanya
-/// mengulang langkah yang gagal, tidak mengunggah ulang file yang sama.
+// [upload] dipertahankan agar retry hanya mengulang unggah file asli yang gagal.
 class ShareState {
   const ShareState({
     this.phase = SharePhase.idle,
@@ -49,7 +45,6 @@ class ShareState {
 
   final SharePhase phase;
 
-  /// 0..1 untuk langkah upload yang sedang berjalan.
   final double progress;
   final ShareUpload? upload;
   final bool originalUploaded;
@@ -57,7 +52,6 @@ class ShareState {
 
   String? get token => upload?.token;
 
-  /// File asli masih perlu diunggah (gagal sebelumnya atau belum dicoba).
   bool get originalMissing => upload != null && upload!.needsOriginalUpload && !originalUploaded;
 
   ShareState copyWith({
@@ -77,11 +71,9 @@ class ShareState {
   }
 }
 
-/// Alur share seperti web: JPG dulu untuk QR, lalu PNG asli memakai upload secret.
 class ShareController extends Notifier<ShareState> {
   @override
   ShareState build() {
-    // Hasil composite baru berarti foto baru: share lama tidak berlaku lagi.
     ref.watch(compositeResultProvider);
     return const ShareState();
   }
@@ -141,7 +133,6 @@ class ShareController extends Notifier<ShareState> {
 
 final shareControllerProvider = NotifierProvider<ShareController, ShareState>(ShareController.new);
 
-/// Simpan hasil ke galeri akun (`POST /galleries/upload`), khusus user login.
 class AccountSaveController extends Notifier<AsyncValue<GalleryPhoto?>> {
   @override
   AsyncValue<GalleryPhoto?> build() {
