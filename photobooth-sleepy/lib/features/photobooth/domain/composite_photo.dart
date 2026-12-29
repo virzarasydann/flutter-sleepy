@@ -5,13 +5,10 @@ import 'package:image/image.dart' as img;
 
 import '../../templates/domain/slot_config.dart';
 
-/// Batas ukuran JPG share, sama dengan web (5 MB).
 const shareJpegMaxBytes = 5 * 1024 * 1024;
 
-/// Kualitas JPG yang dicoba berurutan sampai ukurannya muat, sama dengan web.
 const shareJpegQualities = [86, 76, 66];
 
-/// File hasil photobooth: PNG ukuran asli template dan JPG untuk share QR.
 class ResultFiles {
   const ResultFiles({required this.png, required this.jpg, required this.width, required this.height});
 
@@ -21,8 +18,6 @@ class ResultFiles {
   final int height;
 }
 
-/// Menggabungkan foto ke template di isolate terpisah supaya UI tidak membeku,
-/// lalu menghasilkan PNG asli dan JPG share sekaligus.
 Future<ResultFiles> composeResultFiles({
   required Uint8List background,
   required List<SlotConfig> slots,
@@ -42,7 +37,6 @@ ResultFiles _composeJob((Uint8List, List<SlotConfig>, List<Uint8List>, bool) job
   );
 }
 
-/// PNG hasil composite pada ukuran piksel asli background. Versi sinkron, untuk test.
 Uint8List composeTemplatePng({
   required Uint8List background,
   required List<SlotConfig> slots,
@@ -52,7 +46,6 @@ Uint8List composeTemplatePng({
   return img.encodePng(_compose(background: background, slots: slots, photos: photos, isOverlay: isOverlay));
 }
 
-/// JPG untuk share dari PNG hasil: area transparan menjadi putih, seperti web.
 Uint8List encodeShareJpeg(Uint8List png) {
   final image = img.decodeImage(png);
   if (image == null) throw ArgumentError('PNG hasil tidak bisa dibaca');
@@ -72,14 +65,11 @@ img.Image _compose({
   if (decodedBackground == null) throw ArgumentError('Background template tidak bisa dibaca');
   final bg = _rgba(decodedBackground);
 
-  // Urutan gambar sama dengan web: bukan overlay berarti background di bawah foto,
-  // overlay berarti background (dengan lubang transparan) digambar terakhir di atas foto.
   final canvas = isOverlay ? img.Image(width: bg.width, height: bg.height, numChannels: 4) : bg.clone();
 
   for (var i = 0; i < slots.length; i++) {
     final decoded = img.decodeImage(photos[i]);
     if (decoded == null) throw ArgumentError('Foto slot ${slots[i].slotIndex} tidak bisa dibaca');
-    // Foto kamera bisa membawa rotasi EXIF; diterapkan dulu supaya tidak miring.
     _drawPhoto(canvas, _rgba(img.bakeOrientation(decoded)), slots[i], isOverlay);
   }
 
@@ -108,19 +98,16 @@ void _drawPhoto(img.Image canvas, img.Image photo, SlotConfig slot, bool isOverl
     return;
   }
 
-  // Lingkaran berpusat di tengah slot, jari-jari setengah sisi terpendek.
   final centerX = slot.x + slot.width / 2;
   final centerY = slot.y + slot.height / 2;
   final radius = math.min(slot.width, slot.height) / 2 + bleed;
   _drawOver(canvas, fitted, left, top, coverage: (x, y) {
     final dx = x + 0.5 - centerX;
     final dy = y + 0.5 - centerY;
-    // Tepi lingkaran dihaluskan satu piksel.
     return (radius - math.sqrt(dx * dx + dy * dy) + 0.5).clamp(0.0, 1.0);
   });
 }
 
-/// Potong bagian tengah foto supaya rasionya sama dengan slot (mode cover).
 img.Image _coverCrop(img.Image photo, double targetRatio) {
   final ratio = photo.width / photo.height;
   if ((ratio - targetRatio).abs() < 1e-6) return photo;
@@ -132,8 +119,6 @@ img.Image _coverCrop(img.Image photo, double targetRatio) {
   return img.copyCrop(photo, x: 0, y: (photo.height - cropHeight) ~/ 2, width: photo.width, height: cropHeight);
 }
 
-/// Menggambar [source] di atas [canvas] (alpha "source-over") pada posisi kiri atas
-/// [left], [top]. [coverage] opsional memberi bobot 0..1 per piksel canvas, untuk clip lingkaran.
 void _drawOver(
   img.Image canvas,
   img.Image source,
@@ -184,7 +169,6 @@ Uint8List _encodeJpeg(img.Image image) {
   return jpg;
 }
 
-/// Semua gambar disamakan ke RGBA 8-bit supaya perhitungan alpha seragam.
 img.Image _rgba(img.Image image) {
   if (image.numChannels == 4 && image.format == img.Format.uint8 && !image.hasPalette) return image;
   return image.convert(format: img.Format.uint8, numChannels: 4, alpha: 255);
