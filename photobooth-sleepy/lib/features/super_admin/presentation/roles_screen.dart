@@ -12,8 +12,6 @@ import 'widgets/admin_page.dart';
 
 const _allStatuses = 'Semua status';
 
-/// Manajemen Role & Hak Akses. Role sistem (Super Admin, Admin, User) namanya dikunci
-/// dan tidak bisa dihapus, karena dipakai guard backend dan token.
 class RolesScreen extends ConsumerStatefulWidget {
   const RolesScreen({super.key});
 
@@ -113,7 +111,6 @@ class _RolesScreenState extends ConsumerState<RolesScreen> {
           if (adding) {
             await _repository.createRole(name: name, status: status);
           } else {
-            // Nama role sistem tidak ikut dikirim.
             await _repository.updateRole(role.id, name: locked ? null : name, status: status);
           }
           return null;
