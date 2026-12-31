@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 
-/// Lingkaran berputar 1 detik linear (`animate-spin`), pengganti CircularProgressIndicator.
 class RingSpinner extends StatefulWidget {
   const RingSpinner({
     super.key,
@@ -47,7 +46,6 @@ class _RingSpinnerState extends State<RingSpinner> with SingleTickerProviderStat
   }
 }
 
-// Border bulat abu dengan sisi atas berwarna, seperti `border-2 border-t-[warna]`.
 class _RingPainter extends CustomPainter {
   _RingPainter(this.color, this.trackColor, this.strokeWidth);
 
@@ -63,7 +61,6 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth;
     canvas.drawArc(circle, 0, 6.2832, false, paint..color = trackColor);
-    // Sisi atas border = seperempat lingkaran dari -135 sampai -45 derajat.
     canvas.drawArc(circle, -2.3562, 1.5708, false, paint..color = color);
   }
 

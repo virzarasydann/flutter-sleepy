@@ -67,7 +67,6 @@ class DevicePhotoCamera implements PhotoCamera {
     _controller = controller;
   }
 
-  // Browser desktop menolak kunci orientasi di luar layar penuh; abaikan agar pratinjau tetap aktif.
   static Future<void> _lockPortrait(CameraController controller) async {
     try {
       await controller.lockCaptureOrientation(DeviceOrientation.portraitUp);
@@ -79,7 +78,6 @@ class DevicePhotoCamera implements PhotoCamera {
   @override
   double get previewAspectRatio {
     final size = _controller?.value.previewSize;
-    // previewSize dilaporkan dalam posisi landscape, jadi dibalik untuk HP tegak.
     if (size == null || size.isEmpty) return 3 / 4;
     return size.height / size.width;
   }

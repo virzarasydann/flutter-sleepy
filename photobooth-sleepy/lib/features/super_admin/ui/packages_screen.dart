@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/notice_banner.dart';
@@ -100,7 +101,7 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
         TextField(
           key: const Key('package-unit'),
           controller: texts['unit'],
-          decoration: const InputDecoration(labelText: 'Satuan', hintText: 'Contoh: / 2 jam'),
+          decoration: const InputDecoration(labelText: 'Satuan', hintText: 'Contoh: / bulan'),
         ),
         formGap,
         TextField(
@@ -171,11 +172,11 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
       data: packages,
       onRetry: () => ref.invalidate(packagesProvider),
       onRefresh: () => ref.refresh(packagesProvider.future),
-      onAdd: _openForm,
+      onAdd: AppConfig.demoPaket ? null : _openForm,
       addLabel: 'Tambah Paket',
       onSearch: (value) => setState(() => _query = value.trim().toLowerCase()),
       searchHint: 'Cari nama paket',
-      notice: _notice,
+      notice: AppConfig.demoPaket ? ('Data contoh untuk demo.', NoticeVariant.info) : _notice,
       emptyText: 'Tidak ada data paket.',
       stats: (list) => [
         AdminStat('TOTAL PAKET', 'Paket yang tersimpan', list.length),
@@ -195,11 +196,11 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
               ],
               active: item.status == PackageStatus.aktif,
               activeKey: Key('package-active-${item.id}'),
-              onActiveChanged: _busyId == item.id ? null : (active) => _setActive(item, active),
+              onActiveChanged: AppConfig.demoPaket || _busyId == item.id ? null : (active) => _setActive(item, active),
               editKey: Key('package-edit-${item.id}'),
-              onEdit: () => _openForm(item: item),
+              onEdit: AppConfig.demoPaket ? null : () => _openForm(item: item),
               deleteKey: Key('package-delete-${item.id}'),
-              onDelete: () => _delete(item),
+              onDelete: AppConfig.demoPaket ? null : () => _delete(item),
             ),
       ],
     );

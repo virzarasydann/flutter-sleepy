@@ -6,6 +6,7 @@ import 'package:photobooth_sleepy/core/auth/role.dart';
 import 'package:photobooth_sleepy/core/network/api_exception.dart';
 import 'package:photobooth_sleepy/features/auth/repositories/auth_repository.dart';
 import 'package:photobooth_sleepy/features/gallery/repositories/galleries_repository.dart';
+import 'package:photobooth_sleepy/features/public/repositories/demo_packages.dart';
 import 'package:photobooth_sleepy/features/public/repositories/package_repository.dart';
 import 'package:photobooth_sleepy/features/public/models/package_item.dart';
 import 'package:photobooth_sleepy/features/super_admin/repositories/admin_repository.dart';
@@ -16,7 +17,6 @@ import 'package:photobooth_sleepy/shared/models/menu_item.dart';
 
 import '../helpers/fake_api.dart';
 
-// Fixture meniru bentuk response backend yang dipakai web-photobooth.
 const templateJson = {
   'id': '7d0c2f4e-1b2a-4c3d-9e8f-0a1b2c3d4e5f',
   'name': 'Bingkai Kopi',
@@ -206,6 +206,24 @@ void main() {
         PackageRepository(api.client).list(),
         throwsA(isA<ApiException>()),
       );
+    });
+
+    test('paket contoh memenuhi batas API backend', () {
+      expect(demoPackages.map((item) => item.id).toSet(), hasLength(demoPackages.length));
+      expect(demoPackages.where((item) => item.populer), hasLength(1));
+      for (final item in demoPackages) {
+        expect(item.name.length, inInclusiveRange(1, 100));
+        expect(item.satuan.length, lessThanOrEqualTo(10));
+        expect(item.harga, greaterThanOrEqualTo(0));
+      }
+    });
+
+    test('label satuan tidak menggandakan garis miring', () {
+      String label(String satuan) => PackageItem.fromJson({'satuan': satuan}).satuanLabel;
+
+      expect(label('/ bulan'), '/ bulan');
+      expect(label('bulan'), '/ bulan');
+      expect(label(''), '');
     });
 
     test('create paket mengirim JSON sesuai DTO', () async {

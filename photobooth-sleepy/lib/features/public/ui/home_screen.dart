@@ -6,6 +6,7 @@ import '../../../core/auth/role.dart';
 import '../../../core/router/menu_route_map.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/menu_badge.dart';
 import '../../../shared/widgets/network_thumbnail.dart';
@@ -13,6 +14,8 @@ import '../../../shared/widgets/profile_sheet.dart';
 import '../../auth/ui/session_provider.dart';
 import '../../templates/models/template.dart';
 import '../../templates/ui/templates_provider.dart';
+import '../models/package_item.dart';
+import 'package_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -22,6 +25,7 @@ class HomeScreen extends ConsumerWidget {
     final session = ref.watch(sessionProvider);
     final role = session.role;
     final templates = ref.watch(templatesProvider);
+    final packages = ref.watch(packagesProvider);
     final menusAsync = ref.watch(myMenusProvider);
     final dynamicMenus = navItemsFromMenus(menusAsync.value ?? const []);
     final bottomSpace = 108.0 + MediaQuery.paddingOf(context).bottom;
@@ -31,6 +35,7 @@ class HomeScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(templatesProvider);
+          ref.invalidate(packagesProvider);
           if (session.isLoggedIn) ref.invalidate(myMenusProvider);
         },
         child: ListView(
@@ -92,6 +97,7 @@ class HomeScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             _PopularTemplateRow(templates: templates),
+            _PackageHighlights(packages: packages),
           ],
         ),
       ),
@@ -142,7 +148,7 @@ class _HeaderWithFloatingServices extends StatelessWidget {
                       width: 34,
                       height: 34,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(
+                      errorBuilder: (_, _, _) => const Icon(
                         Icons.photo_camera_rounded,
                         color: AppColors.sun,
                         size: 26,
@@ -278,7 +284,7 @@ class _HeaderWithFloatingServices extends StatelessWidget {
                     child: Image.asset(
                       'assets/images/landing/banner.png',
                       fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
                     ),
                   ),
                 ],
@@ -421,7 +427,7 @@ class _CustomAssetIcon extends StatelessWidget {
       width: size,
       height: size,
       fit: BoxFit.contain,
-      errorBuilder: (_, __, ___) => Icon(fallbackIcon, size: size * 0.72, color: fallbackColor),
+      errorBuilder: (_, _, _) => Icon(fallbackIcon, size: size * 0.72, color: fallbackColor),
     );
   }
 }
@@ -824,7 +830,7 @@ class _QuickTemplateHighlights extends StatelessWidget {
   Widget build(BuildContext context) {
     return templates.when(
       loading: () => const SizedBox(height: 92, child: Center(child: CircularProgressIndicator())),
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
       data: (items) {
         final ready = items.where((t) => t.hasSlots).take(2).toList();
         if (ready.isEmpty) return const SizedBox.shrink();
@@ -937,7 +943,7 @@ class _PopularTemplateRow extends StatelessWidget {
         height: 180,
         child: Center(child: CircularProgressIndicator()),
       ),
-      error: (_, __) => Padding(
+      error: (_, _) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Container(
           padding: const EdgeInsets.all(14),
@@ -981,7 +987,7 @@ class _PopularTemplateRow extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             itemCount: ready.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
               final template = ready[index];
               return SizedBox(
@@ -1039,6 +1045,119 @@ class _PopularTemplateRow extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _PackageHighlights extends StatelessWidget {
+  const _PackageHighlights({required this.packages});
+
+  final AsyncValue<List<PackageItem>> packages;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = [
+      for (final item in packages.value ?? const <PackageItem>[])
+        if (item.status == PackageStatus.aktif) item,
+    ];
+    if (active.isEmpty) return const SizedBox.shrink();
+    return Column(
+      key: const Key('home-packages'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 24),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: _SectionRow(
+            title: 'Paket Sewa',
+            actionLabel: 'Lihat semua',
+            onAction: () => context.push(RoutePaths.packages),
+          ),
+        ),
+        const SizedBox(height: 6),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < active.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 12),
+                  SizedBox(width: 236, child: _PackageTile(item: active[i])),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PackageTile extends StatelessWidget {
+  const _PackageTile({required this.item});
+
+  final PackageItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: item.populer ? Border.all(color: AppColors.sun, width: 2) : null,
+        boxShadow: AppShadows.softCard,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          key: Key('home-package-${item.id}'),
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => context.push(RoutePaths.packages),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (item.populer) ...[
+                  const PopularPackageBadge(),
+                  const SizedBox(height: 8),
+                ],
+                Text(
+                  item.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppColors.ink),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  item.description,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.muted),
+                ),
+                const Spacer(),
+                const SizedBox(height: 10),
+                Text.rich(
+                  TextSpan(
+                    text: formatRupiah(item.harga),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.forest),
+                    children: [
+                      if (item.satuanLabel.isNotEmpty)
+                        TextSpan(
+                          text: ' ${item.satuanLabel}',
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

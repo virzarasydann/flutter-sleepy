@@ -314,7 +314,6 @@ class EditorState {
   static const _keep = Object();
 }
 
-// Math.round di JavaScript: .5 selalu dibulatkan ke atas, termasuk untuk angka negatif.
 double _jsRound(num value) => (value + 0.5).floorToDouble();
 
 @immutable

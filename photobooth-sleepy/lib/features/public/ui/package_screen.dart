@@ -89,7 +89,7 @@ class _PackageCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (item.populer) ...[
-              const _PopularBadge(),
+              const PopularPackageBadge(),
               const SizedBox(height: 10),
             ],
             Text(item.name, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
@@ -106,10 +106,10 @@ class _PackageCard extends StatelessWidget {
                   formatRupiah(item.harga),
                   style: textTheme.headlineSmall?.copyWith(color: AppColors.forest, fontWeight: FontWeight.w700),
                 ),
-                if (item.satuan.isNotEmpty)
+                if (item.satuanLabel.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
-                    child: Text('/ ${item.satuan}', style: textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
+                    child: Text(item.satuanLabel, style: textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
                   ),
               ],
             ),
@@ -124,8 +124,8 @@ class _PackageCard extends StatelessWidget {
   }
 }
 
-class _PopularBadge extends StatelessWidget {
-  const _PopularBadge();
+class PopularPackageBadge extends StatelessWidget {
+  const PopularPackageBadge({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +137,14 @@ class _PopularBadge extends StatelessWidget {
         children: [
           Icon(Icons.star, size: 14, color: AppColors.ink),
           SizedBox(width: 4),
-          Text('Paling Populer', style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600, fontSize: 12)),
+          Flexible(
+            child: Text(
+              'Paling Populer',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600, fontSize: 12),
+            ),
+          ),
         ],
       ),
     );

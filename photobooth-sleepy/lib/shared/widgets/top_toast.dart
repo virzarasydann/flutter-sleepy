@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 
-/// Pesan sukses/gagal di atas layar dengan tombol tutup (toast galeri web, Bab 2.14).
-/// Sama dengan web: tidak hilang sendiri, ditutup lewat tombol ✕.
 class TopToast extends StatelessWidget {
   const TopToast({
     super.key,
@@ -23,7 +21,6 @@ class TopToast extends StatelessWidget {
         : (AppColors.red100, AppColors.red700, AppColors.red200);
     final style = TextStyle(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600, color: foreground);
 
-    // fixed top-4 left-4 right-4 max-w-md mx-auto
     return SafeArea(
       child: Align(
         alignment: Alignment.topCenter,

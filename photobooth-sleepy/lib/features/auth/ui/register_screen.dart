@@ -113,7 +113,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     TextFormField(
                       key: const Key('register-name'),
                       controller: _name,
-                      // Penghitung tampil, tapi ketikan tidak dipotong supaya pesan validasi jelas.
                       maxLength: _nameMax,
                       maxLengthEnforcement: MaxLengthEnforcement.none,
                       autofillHints: const [AutofillHints.username],

@@ -1,13 +1,9 @@
 import '../network/api_exception.dart';
 
-// Pembaca nilai JSON yang toleran: tipe yang tidak sesuai menjadi nilai bawaan,
-// bukan crash. Dipakai oleh semua model di fitur.
-
 String readString(Object? value, [String fallback = '']) {
   return value == null ? fallback : value.toString();
 }
 
-/// Null bila kosong, supaya field opsional tidak berisi string kosong.
 String? readStringOrNull(Object? value) {
   final text = value?.toString();
   return (text == null || text.isEmpty) ? null : text;
@@ -55,13 +51,11 @@ List<Map<String, dynamic>> readMapList(Object? value) {
   return value.whereType<Map<dynamic, dynamic>>().map(Map<String, dynamic>.from).toList();
 }
 
-/// Body response yang wajib berupa objek JSON.
 Map<String, dynamic> requireMap(Object? body) {
   if (body is Map) return Map<String, dynamic>.from(body);
   throw ApiException.invalidFormat();
 }
 
-/// Body response yang wajib berupa array JSON langsung. Array kosong tetap sah.
 List<Map<String, dynamic>> requireMapList(Object? body) {
   if (body is List) return readMapList(body);
   throw ApiException.invalidFormat();

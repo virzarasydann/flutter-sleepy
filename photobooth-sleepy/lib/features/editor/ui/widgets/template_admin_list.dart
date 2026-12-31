@@ -138,7 +138,6 @@ class _TemplateTile extends ConsumerWidget {
   Future<void> _run(BuildContext context, WidgetRef ref, _Action action) async {
     final repository = ref.read(templatesRepositoryProvider);
     final messenger = ScaffoldMessenger.of(context);
-    // Diambil sebelum await: tile bisa sudah hilang dari daftar saat request selesai.
     final container = ProviderScope.containerOf(context, listen: false);
     void refresh() => refreshTemplateLists(container.invalidate);
     void say(String message) => messenger.showSnackBar(SnackBar(content: Text(message)));

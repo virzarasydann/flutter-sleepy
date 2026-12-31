@@ -1,12 +1,3 @@
-// Gerbang QR ujung ke ujung ke API LIVE (Task 6 Step 4). Menulis satu foto share uji
-// lalu mencoba menghapusnya. Hanya berjalan bila akun diberikan lewat --dart-define:
-//
-//   flutter test test/live/share_qr_live_test.dart \
-//     --dart-define=LIVE_ADMIN_EMAIL=... --dart-define=LIVE_ADMIN_PASSWORD=...
-//
-// Upload share memakai token Super Admin supaya baris galerinya tercatat milik akun itu
-// dan bisa dihapus lewat DELETE /galleries/:id. Backend tidak punya endpoint hapus share.
-//
 // ignore_for_file: avoid_print
 @Timeout(Duration(minutes: 3))
 library;
@@ -31,7 +22,6 @@ import '../helpers/fake_api.dart';
 const _email = String.fromEnvironment('LIVE_ADMIN_EMAIL');
 const _password = String.fromEnvironment('LIVE_ADMIN_PASSWORD');
 
-// Ukuran khas supaya baris galeri uji mudah dikenali saat dibersihkan.
 const _width = 301;
 const _height = 451;
 
@@ -58,7 +48,6 @@ void main() {
       expect(login.user.role, Role.superAdmin);
       await adminStorage.write(login.accessToken);
 
-      // Foto uji buatan sendiri: background putih, satu slot biru, satu slot lingkaran hijau.
       final png = composeTemplatePng(
         background: _solid(_width, _height, 255, 255, 255),
         slots: const [
@@ -120,7 +109,6 @@ void main() {
         print('[live] PNG asli diunggah dengan upload secret');
       }
 
-      // Metadata dibuka sebagai guest; file asli bisa masih diproses sebentar.
       var metadata = await guestGalleries.shareMetadata(upload.token);
       for (var i = 0; i < 10 && !metadata.hasOriginal && metadata.originalPending; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 1500));
@@ -143,7 +131,6 @@ void main() {
         expect(decoded, isNotNull);
         if (variant == ShareVariant.original) {
           expect((decoded!.width, decoded.height), (_width, _height));
-          // Piksel di tengah slot biru tetap biru: foto yang sama, bukan file lain.
           final pixel = decoded.getPixel(150, 100);
           expect((pixel.r, pixel.g, pixel.b), (0, 0, 255));
         }

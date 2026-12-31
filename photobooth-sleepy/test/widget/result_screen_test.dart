@@ -39,7 +39,6 @@ class _FakeAuth implements AuthRepository {
       throw UnimplementedError();
 }
 
-/// Hasil composite kecil yang dibuat langsung, tanpa isolate.
 ResultFiles sampleFiles() {
   Uint8List solid(int w, int h, int r, int g, int b) {
     final image = img.Image(width: w, height: h, numChannels: 4);
@@ -103,7 +102,6 @@ void main() {
 
   GoRouter router() => container.read(appRouterProvider);
 
-  // Daftar utama halaman; SelectableText URL QR punya Scrollable sendiri.
   final mainList = find.byType(Scrollable).first;
 
   Future<void> open(WidgetTester tester, String path) async {
@@ -113,7 +111,6 @@ void main() {
 
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.scrollUntilVisible(find.text(text), 200, scrollable: mainList);
-    // Pastikan terlihat penuh; bila hanya terpotong di tepi, ketukan bisa jatuh ke navigasi bawah.
     await tester.ensureVisible(find.text(text));
     await tester.pumpAndSettle();
     await tester.tap(find.text(text));

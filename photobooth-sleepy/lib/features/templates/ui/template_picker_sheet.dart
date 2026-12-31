@@ -284,7 +284,7 @@ class _FilterChips extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 20, vertical: compact ? 2 : 6),
         itemCount: _options.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 6),
+        separatorBuilder: (_, _) => const SizedBox(width: 6),
         itemBuilder: (context, index) {
           final (value, label) = _options[index];
           final active = value == selected;

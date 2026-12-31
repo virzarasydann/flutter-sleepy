@@ -13,13 +13,13 @@ import 'package:photobooth_sleepy/core/utils/external_url.dart';
 import 'package:photobooth_sleepy/features/auth/repositories/auth_repository.dart';
 import 'package:photobooth_sleepy/features/auth/models/app_user.dart';
 import 'package:photobooth_sleepy/features/photobooth/repositories/photo_camera.dart';
+import 'package:photobooth_sleepy/features/public/ui/package_screen.dart';
 import 'package:photobooth_sleepy/shared/widgets/app_shell.dart';
 import 'package:photobooth_sleepy/shared/widgets/network_thumbnail.dart';
 
 import '../helpers/fake_api.dart';
 import '../helpers/fake_camera.dart';
 
-/// Gambar yang selalu gagal dimuat, pengganti gambar jaringan selama test.
 class _BrokenImage extends ImageProvider<_BrokenImage> {
   @override
   Future<_BrokenImage> obtainKey(ImageConfiguration configuration) => SynchronousFuture(this);
@@ -66,7 +66,6 @@ void main() {
   late List<Uri> opened;
   late ProviderContainer container;
 
-  /// Jawaban server palsu per path. Path lain dijawab 404.
   void serve(Map<String, (Object?, int)> routes) {
     api.adapter.respond = (options) {
       requests.add(options);
@@ -76,7 +75,6 @@ void main() {
   }
 
   Future<void> pumpApp(WidgetTester tester) async {
-    // Ukuran layar ponsel (360 x 800 logis), bukan bawaan test 800 x 600.
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -112,6 +110,29 @@ void main() {
     auth = _FakeAuth();
     requests = [];
     opened = [];
+  });
+
+  group('Menu bawah', () {
+    testWidgets('warna kuning mengikuti tab yang sedang dibuka', (tester) async {
+      serve({'/templates': ([template('t1', 'Strip Hijau', access: 'guest')], 200)});
+      await pumpApp(tester);
+
+      final indicator = find.byKey(const Key('floating-nav-indicator'));
+      void expectOn(String tab) {
+        expect(indicator, findsOneWidget);
+        expect(
+          tester.getCenter(indicator).dx,
+          moreOrLessEquals(tester.getCenter(find.byKey(Key('floating-nav-$tab'))).dx, epsilon: 0.5),
+        );
+      }
+
+      expectOn('home');
+      for (final tab in ['templates', 'booth', 'home']) {
+        await tester.tap(find.byKey(Key('floating-nav-$tab')));
+        await tester.pumpAndSettle();
+        expectOn(tab);
+      }
+    });
   });
 
   group('paket', () {
@@ -162,9 +183,49 @@ void main() {
     });
   });
 
+  group('paket di home', () {
+    final packages = {
+      'message': 'ok',
+      'data': [
+        {'id': 'p1', 'name': 'Paket Basic', 'description': 'Satu perangkat', 'status': 'AKTIF', 'populer': false, 'harga': 500000, 'satuan': '/ bulan', 'catatan': ''},
+        {'id': 'p2', 'name': 'Paket Lama', 'description': '-', 'status': 'NON_AKTIF', 'populer': false, 'harga': 99000, 'satuan': '/ bulan', 'catatan': ''},
+      ],
+    };
+
+    testWidgets('paket aktif tampil di home dan membuka halaman paket', (tester) async {
+      serve({'/package': (packages, 200)});
+      await pumpApp(tester);
+      await tester.scrollUntilVisible(find.byKey(const Key('home-package-p1')), 200, scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Paket Basic'), findsOneWidget);
+      expect(find.text('Rp 500.000 / bulan', findRichText: true), findsOneWidget);
+      expect(find.text('Paket Lama'), findsNothing);
+
+      await tester.ensureVisible(find.byKey(const Key('home-package-p1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Paket Basic'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pemesanan dan pembayaran belum tersedia di aplikasi.'), findsOneWidget);
+      expect(find.text('/ bulan'), findsOneWidget);
+    });
+
+    testWidgets('bagian paket disembunyikan bila kosong atau server error', (tester) async {
+      serve({'/package': ({'message': 'Tidak ada data package', 'data': []}, 200)});
+      await pumpApp(tester);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('home-packages')), findsNothing);
+
+      serve({'/package': ({'statusCode': 500, 'message': 'Internal server error'}, 500)});
+      container.invalidate(packagesProvider);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('home-packages')), findsNothing);
+    });
+  });
+
   group('katalog template', () {
     testWidgets('guest melihat persis daftar dari API tanpa disaring ulang', (tester) async {
-      // Backend memutuskan isi daftar; aplikasi tidak membuang template accessLevel user.
       serve({
         '/templates': ([template('t1', 'Strip Klasik', access: 'guest'), template('t2', 'Polaroid Duo')], 200),
       });
@@ -175,7 +236,6 @@ void main() {
       expect(find.text('Polaroid Duo'), findsOneWidget);
       final request = requests.singleWhere((r) => r.uri.path == '/templates');
       expect(request.headers['Authorization'], isNull);
-      // Gambar gagal dimuat diganti placeholder.
       expect(find.byIcon(Icons.broken_image_outlined), findsNWidgets(2));
     });
 
@@ -267,7 +327,6 @@ void main() {
       await tester.scrollUntilVisible(find.text('Unduh Foto Asli'), 200);
       await tester.tap(find.text('Unduh Foto Asli'));
       await tester.pumpAndSettle();
-      // URL file share selalu memakai server live dari AppConfig, bukan base URL palsu.
       expect(opened.single.toString(), '${AppConfig.apiBaseUrl}$sharePath/file?download=1');
     });
 

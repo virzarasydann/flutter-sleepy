@@ -1,10 +1,7 @@
 import '../../core/utils/json_read.dart';
 
-/// Kelompok menu navigasi; backend hanya menerima tiga nilai ini.
 enum MenuSection { utama, admin, superadmin }
 
-/// Menu navigasi per role dari `/menus`. [path] adalah path web, dipetakan ke
-/// route mobile oleh aplikasi.
 class MenuItem {
   const MenuItem({
     this.id,
@@ -38,7 +35,6 @@ class MenuItem {
     );
   }
 
-  /// Null untuk menu yang belum disimpan.
   final String? id;
   final String code;
   final String label;

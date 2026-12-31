@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 
-/// Tombol tanpa ripple yang mengecil saat ditekan, padanan `active:scale-*` di web.
 class PressScale extends StatefulWidget {
   const PressScale({
     super.key,

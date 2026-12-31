@@ -47,6 +47,11 @@ class PackageItem {
   final String satuan;
   final String catatan;
 
+  String get satuanLabel {
+    final unit = satuan.trim();
+    return unit.isEmpty || unit.startsWith('/') ? unit : '/ $unit';
+  }
+
   PackageItem copyWith({PackageStatus? status}) => PackageItem(
         id: id,
         name: name,

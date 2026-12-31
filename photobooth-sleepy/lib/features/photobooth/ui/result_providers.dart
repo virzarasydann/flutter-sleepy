@@ -33,7 +33,6 @@ String _messageOf(Object error) => error is ApiException ? error.message : 'Terj
 
 enum SharePhase { idle, uploading, uploadingOriginal, done, failed }
 
-// [upload] dipertahankan agar retry hanya mengulang unggah file asli yang gagal.
 class ShareState {
   const ShareState({
     this.phase = SharePhase.idle,
@@ -120,7 +119,6 @@ class ShareController extends Notifier<ShareState> {
       state = state.copyWith(phase: SharePhase.done, originalUploaded: true, progress: 1);
     } catch (error) {
       if (!ref.mounted) return;
-      // QR tetap bisa dipakai (versi kompres); file asli bisa dicoba unggah ulang.
       state = state.copyWith(phase: SharePhase.done, error: 'File asli gagal diunggah. ${_messageOf(error)}');
     }
   }

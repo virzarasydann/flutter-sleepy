@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import 'press_scale.dart';
 
-/// Tombol bulat 32 px di header (suara, layar penuh), Bab 2.1.c.
 class RoundIconButton extends StatelessWidget {
   const RoundIconButton({
     super.key,

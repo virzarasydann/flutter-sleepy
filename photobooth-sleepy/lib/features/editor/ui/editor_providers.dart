@@ -20,7 +20,6 @@ final editorImageToolsProvider = Provider<EditorImageTools>(
   (ref) => const EditorImageTools(decode: decodeDetectionImage, detect: detectSlotInBackground),
 );
 
-// Sementara memakai GET /templates karena template lama belum punya ownerId.
 final myTemplatesProvider = FutureProvider.autoDispose<List<PhotoboothTemplate>>((ref) {
   ref.watch(sessionProvider.select((session) => session.user?.id));
   return ref.watch(templatesRepositoryProvider).list();

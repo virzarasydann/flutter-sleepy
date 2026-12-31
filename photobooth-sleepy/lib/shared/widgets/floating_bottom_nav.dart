@@ -15,7 +15,6 @@ class _NavDestination {
     required this.label,
     required this.icon,
     required this.activeIcon,
-    this.isPrimaryBooth = false,
   });
 
   final String keyName;
@@ -23,7 +22,6 @@ class _NavDestination {
   final String label;
   final IconData icon;
   final IconData activeIcon;
-  final bool isPrimaryBooth;
 }
 
 const _destinations = [
@@ -47,7 +45,6 @@ const _destinations = [
     label: 'Booth',
     icon: Icons.photo_camera_outlined,
     activeIcon: Icons.photo_camera_rounded,
-    isPrimaryBooth: true,
   ),
   _NavDestination(
     keyName: 'gallery',
@@ -67,6 +64,7 @@ class FloatingBottomNav extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final loggedIn = ref.watch(sessionProvider.select((s) => s.isLoggedIn));
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final activeIndex = _destinations.indexWhere((item) => _isActive(item.route, location));
 
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 12 + bottomInset),
@@ -98,17 +96,41 @@ class FloatingBottomNav extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(color: AppColors.white.withValues(alpha: 0.8), width: 1),
                   ),
-                  child: Row(
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      for (final item in _destinations)
-                        Expanded(
-                          child: _NavTabButton(
-                            key: Key('floating-nav-${item.keyName}'),
-                            item: item,
-                            active: _isActive(item.route, location),
-                            onTap: () => _onSelect(context, item, loggedIn),
+                      if (activeIndex >= 0)
+                        AnimatedAlign(
+                          duration: const Duration(milliseconds: 280),
+                          curve: Curves.easeOutCubic,
+                          alignment: Alignment(activeIndex / (_destinations.length - 1) * 2 - 1, 0),
+                          child: FractionallySizedBox(
+                            widthFactor: 1 / _destinations.length,
+                            heightFactor: 1,
+                            child: Container(
+                              key: const Key('floating-nav-indicator'),
+                              margin: const EdgeInsets.symmetric(horizontal: 2),
+                              decoration: BoxDecoration(
+                                color: AppColors.sun,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
                           ),
                         ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final (index, item) in _destinations.indexed)
+                            Expanded(
+                              child: _NavTabButton(
+                                key: Key('floating-nav-${item.keyName}'),
+                                item: item,
+                                active: index == activeIndex,
+                                onTap: () => _onSelect(context, item, loggedIn),
+                              ),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -216,51 +238,7 @@ class _NavTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isBooth = item.isPrimaryBooth;
-    if (isBooth) {
-      return Semantics(
-        button: true,
-        selected: active,
-        label: item.label,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(999),
-            onTap: onTap,
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 2),
-              decoration: BoxDecoration(
-                color: active ? AppColors.moss : AppColors.sun,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    active ? item.activeIcon : item.icon,
-                    size: 21,
-                    color: active ? AppColors.white : AppColors.ink,
-                  ),
-                  const SizedBox(height: 1),
-                  Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: active ? AppColors.white : AppColors.ink,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    final fg = active ? AppColors.moss : AppColors.gray600;
+    final fg = active ? AppColors.ink : AppColors.gray600;
     return Semantics(
       button: true,
       selected: active,

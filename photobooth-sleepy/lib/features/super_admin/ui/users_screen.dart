@@ -213,7 +213,6 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
       lines: [user.email, '$roleName · ${user.isActive ? 'Aktif' : 'Nonaktif'}'],
       active: user.isActive,
       activeKey: Key('user-active-${user.id}'),
-      // Akun sendiri tidak bisa dinonaktifkan supaya Super Admin tidak mengunci dirinya.
       onActiveChanged: isSelf || _busyId == user.id ? null : (value) => _setActive(user, value),
       editKey: Key('user-edit-${user.id}'),
       onEdit: () => _openForm(roles, user: user),
