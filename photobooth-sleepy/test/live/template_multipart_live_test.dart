@@ -1,11 +1,3 @@
-// Uji kontrak ke API LIVE (Task 2 Step 3). Menulis data sungguhan lalu menghapusnya.
-// Keputusan PM 22 Des 2026: pakai akun Super Admin dan baca ulang lewat "get all"
-// (GET /templates/manage), karena backend belum mengisi ownerId sehingga /templates/mine kosong.
-// Hanya berjalan bila akun diberikan lewat --dart-define, selain itu dilewati:
-//
-//   flutter test test/live/template_multipart_live_test.dart \
-//     --dart-define=LIVE_ADMIN_EMAIL=... --dart-define=LIVE_ADMIN_PASSWORD=...
-//
 // ignore_for_file: avoid_print
 @Timeout(Duration(minutes: 2))
 library;
@@ -29,7 +21,6 @@ void main() {
   test(
     'kontrak multipart template: buat draft, baca lewat /templates/manage, lalu hapus',
     () async {
-      // Token hanya disimpan di memori selama test.
       final storage = FakeTokenStorage();
       final api = ApiClient(tokenStorage: storage);
       addTearDown(api.dispose);
@@ -39,7 +30,6 @@ void main() {
       expect(login.user.role, Role.superAdmin, reason: '/templates/manage khusus Super Admin');
       await storage.write(login.accessToken);
 
-      // Background putih kecil buatan sendiri, bukan file milik siapa pun.
       final background = img.encodePng(
         img.fill(img.Image(width: 300, height: 450), color: img.ColorRgb8(255, 255, 255)),
       );
@@ -61,7 +51,6 @@ void main() {
       ));
       print('[live] template uji dibuat: id=${created.id} name=$name at=${DateTime.now().toIso8601String()}');
 
-      // Data uji tetap dihapus walaupun ada assertion yang gagal.
       var deleted = false;
       addTearDown(() async {
         if (deleted) return;
@@ -76,7 +65,6 @@ void main() {
       print('[live] hasil create: ownerId=${created.ownerId} status=${created.status.name} '
           'access=${created.accessLevel.name} slot=${created.slot} slotConfigs=${created.slotConfigs}');
 
-      // Hanya informasi: ownerId kosong membuat /templates/mine tidak memuat template ini.
       final mine = await templates.mine();
       print('[live] /templates/mine memuat template uji? ${mine.any((t) => t.id == created.id)}');
 
@@ -93,7 +81,6 @@ void main() {
       expect(readBack.backgroundUrl, startsWith('uploads/templates/'));
       print('[live] backgroundUrl=${readBack.backgroundUrl}');
 
-      // Background bisa diunduh lewat URL hasil resolveAssetUrl.
       final image = await Dio().get<List<int>>(
         readBack.backgroundImageUrl,
         options: Options(responseType: ResponseType.bytes),

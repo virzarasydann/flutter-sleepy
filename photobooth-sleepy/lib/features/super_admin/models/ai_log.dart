@@ -13,7 +13,6 @@ class AiLog {
     return AiLog(
       id: readString(json['id']),
       prompt: readString(json['prompt']),
-      // Kontrak backend memakai `responses`, halaman web membaca `response`; terima keduanya.
       responses: readString(json['responses'] ?? json['response']),
       userId: readStringOrNull(json['idUsers'] ?? json['idUser'] ?? json['userId']),
       createdAt: readDateTime(json['createdAt']),

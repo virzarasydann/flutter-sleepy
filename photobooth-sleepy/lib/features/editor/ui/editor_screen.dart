@@ -177,7 +177,6 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     if (!mounted) return;
     setState(() {
       _detecting = false;
-      // Gambar sudah diganti selama deteksi berjalan: hasil lama diabaikan.
       if (!identical(image, _detection) || _editor == null) return;
       final rect = result.rect;
       if (rect != null) {

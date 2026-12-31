@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../templates/models/template.dart';
 import '../models/capture_session.dart';
 
-// Sengaja tidak autoDispose agar foto tidak hilang saat pindah halaman atau sesi berakhir.
 class CaptureSessionController extends Notifier<CaptureSession?> {
   @override
   CaptureSession? build() => null;

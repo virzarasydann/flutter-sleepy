@@ -8,7 +8,6 @@ import '../../core/router/app_router.dart';
 import '../../core/router/route_paths.dart';
 import '../../features/auth/ui/session_provider.dart';
 import '../../features/photobooth/ui/capture_session_provider.dart';
-import 'app_side_drawer.dart';
 import 'floating_bottom_nav.dart';
 import 'top_toast.dart';
 

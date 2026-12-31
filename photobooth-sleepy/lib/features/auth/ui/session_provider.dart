@@ -26,7 +26,6 @@ class SessionState {
   bool get isRestoring => status == SessionStatus.restoring;
   bool get isLoggedIn => status == SessionStatus.authenticated;
 
-  // Role yang belum dikenal aplikasi diperlakukan sebagai User.
   Role get role => isLoggedIn ? (user?.role ?? Role.user) : Role.guest;
 }
 
@@ -88,7 +87,6 @@ class SessionController extends Notifier<SessionState> {
         await _storage.clear();
         state = const SessionState.guest(expired: true);
       } else {
-        // Saat offline/error server, simpan token untuk percobaan berikutnya dan fallback ke guest.
         debugPrint('[session] gagal memulihkan sesi: $error');
         state = const SessionState.guest();
       }

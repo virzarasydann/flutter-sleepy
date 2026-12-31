@@ -6,7 +6,6 @@ import '../../core/theme/app_theme.dart';
 import 'app_button.dart';
 import 'brand_logo.dart';
 
-/// Header publik mobile: logo di kiri, tombol menu di kanan (TopBarV2.vue, Bab 2.15).
 class PublicTopBar extends StatelessWidget {
   const PublicTopBar({super.key, required this.location});
 
@@ -42,7 +41,6 @@ class PublicTopBar extends StatelessWidget {
   }
 }
 
-/// Menu publik di menu samping, sama dengan MenuMobile.vue.
 const _sideMenuItems = [
   (id: 'beranda', label: 'Beranda'),
   (id: 'cara-kerja', label: 'Cara Kerja'),
@@ -50,11 +48,8 @@ const _sideMenuItems = [
   (id: 'paket', label: 'Paket'),
 ];
 
-/// Membuka menu samping publik (MenuMobile.vue, Bab 2.17): panel 288 px dari kiri,
-/// scrim hijau 50%, geser dan fade 300 ms.
 Future<void> showPublicSideMenu(BuildContext context, {required String location}) {
   final router = GoRouter.of(context);
-  // Item aktif: web memakai scroll-spy di beranda; di paket item "Paket".
   final activeId = switch (location) {
     RoutePaths.home => 'beranda',
     RoutePaths.packages => 'paket',
@@ -79,7 +74,6 @@ Future<void> showPublicSideMenu(BuildContext context, {required String location}
         onSelect: (id) => go(menuContext, switch (id) {
           'beranda' => RoutePaths.home,
           'paket' => RoutePaths.packages,
-          // Cara Kerja dan Galeri adalah section di beranda.
           _ => '${RoutePaths.home}?section=$id',
         }),
         onLogin: () => go(menuContext, RoutePaths.login),
@@ -90,8 +84,6 @@ Future<void> showPublicSideMenu(BuildContext context, {required String location}
       final curved = CurvedAnimation(parent: animation, curve: Curves.easeOut, reverseCurve: Curves.easeIn);
       return Stack(
         children: [
-          // Scrim digambar sendiri supaya fade-nya ease-out/ease-in seperti web;
-          // ketukan diteruskan ke barrier di bawahnya untuk menutup menu.
           IgnorePointer(
             child: FadeTransition(
               opacity: curved,
@@ -132,7 +124,6 @@ class _PublicSideMenuPanel extends StatelessWidget {
         type: MaterialType.transparency,
         child: Container(
           key: const Key('public-side-menu'),
-          // w-[18rem] max-w-[85vw]
           width: width * 0.85 < 288 ? width * 0.85 : 288,
           height: double.infinity,
           decoration: const BoxDecoration(color: AppColors.white, boxShadow: AppShadows.drawer),
@@ -226,7 +217,6 @@ class _PublicSideMenuPanel extends StatelessWidget {
   }
 }
 
-/// Tombol bulat 40 px berikon 20 px (tombol buka/tutup MenuMobile).
 class _CircleButton extends StatelessWidget {
   const _CircleButton({
     super.key,
@@ -260,8 +250,6 @@ class _CircleButton extends StatelessWidget {
   }
 }
 
-/// Item bar bawah publik, isi dan tujuan sama dengan BottomarMobile.vue.
-/// "Beranda" membuka `/` (keputusan 21; web menuju `/landing-v2` yang tidak terdaftar).
 const _bottomItems = [
   (route: RoutePaths.home, label: 'Beranda', icon: Icons.home_outlined, key: 'beranda'),
   (route: RoutePaths.photobooth, label: 'Mulai', icon: Icons.photo_camera_outlined, key: 'mulai'),
@@ -269,7 +257,6 @@ const _bottomItems = [
   (route: RoutePaths.register, label: 'Daftar', icon: Icons.person_add_alt_1_outlined, key: 'daftar'),
 ];
 
-/// Bar bawah halaman publik (BottomarMobile.vue, Bab 2.18). Bukan NavigationBar Material.
 class PublicBottomBar extends StatelessWidget {
   const PublicBottomBar({super.key, required this.location});
 
@@ -299,7 +286,6 @@ class PublicBottomBar extends StatelessWidget {
                         key: Key('public-nav-${item.key}'),
                         label: item.label,
                         icon: item.icon,
-                        // Sama dengan `router-link-exact-active` di web.
                         active: location == item.route,
                         onTap: () => context.go(item.route),
                       ),

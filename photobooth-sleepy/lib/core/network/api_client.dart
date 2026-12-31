@@ -7,10 +7,6 @@ import '../config/app_config.dart';
 import '../storage/secure_token_storage.dart';
 import 'api_exception.dart';
 
-/// Klien HTTP tunggal untuk API backend.
-///
-/// Semua method mengembalikan body response apa adanya (Map, List, atau null)
-/// dan melempar [ApiException] bila gagal. Parsing model dilakukan di repository.
 class ApiClient {
   ApiClient({
     required this._tokenStorage,
@@ -31,8 +27,6 @@ class ApiClient {
   final Dio _dio;
   final _sessionExpired = StreamController<void>.broadcast();
 
-  /// Berbunyi setiap kali server menolak token (401 pada request bertoken).
-  /// Token sudah dihapus saat sinyal ini dikirim.
   Stream<void> get sessionExpired => _sessionExpired.stream;
 
   Future<dynamic> get(
@@ -95,8 +89,6 @@ class ApiClient {
     return Options(extra: {_withAuthKey: withAuth}, headers: headers);
   }
 
-  // Token dikirim ke semua endpoint, termasuk endpoint opsional seperti
-  // GET /templates, kecuali request yang ditandai withAuth: false (login, register).
   Future<void> _attachToken(
     RequestOptions options,
     RequestInterceptorHandler handler,

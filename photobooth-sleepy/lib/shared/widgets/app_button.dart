@@ -6,8 +6,6 @@ enum AppButtonVariant { primary, outline, outlineLight, soft, dark }
 
 enum AppButtonSize { sm, md }
 
-/// Tombol pill halaman publik (AppButton.vue, Bab 2.1.a).
-/// Hanya varian `primary` yang punya efek tekan: turun 2 px dan shadow memendek.
 class AppButton extends StatefulWidget {
   const AppButton({
     super.key,
@@ -25,7 +23,6 @@ class AppButton extends StatefulWidget {
   final AppButtonSize size;
   final IconData? icon;
 
-  /// Lebar penuh (`w-full`).
   final bool expanded;
 
   @override

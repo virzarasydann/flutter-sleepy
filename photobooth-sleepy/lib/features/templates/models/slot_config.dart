@@ -39,7 +39,6 @@ class SlotConfig {
         'height': _compact(height),
       };
 
-  // 120.0 dikirim sebagai 120 supaya JSON tersimpan sama seperti buatan web.
   static num _compact(double value) => value == value.roundToDouble() ? value.toInt() : value;
 
   @override

@@ -78,7 +78,6 @@ img.Image _compose({
 }
 
 void _drawPhoto(img.Image canvas, img.Image photo, SlotConfig slot, bool isOverlay) {
-  // Template overlay: foto dilebarkan sedikit agar tepi lubang transparan tidak bercelah.
   final bleed = isOverlay ? math.max(2, (slot.width * 0.01).round()) : 0;
   final left = (slot.x - bleed).round();
   final top = (slot.y - bleed).round();

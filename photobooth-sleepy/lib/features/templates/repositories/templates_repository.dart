@@ -50,7 +50,6 @@ class TemplatesRepository {
     return requireMapList(await _api.get(path)).map(PhotoboothTemplate.fromJson).toList();
   }
 
-  // Multipart tidak mendukung array objek, jadi slotConfigs dikirim sebagai JSON string.
   FormData _form(TemplateInput input) {
     final background = input.backgroundBytes;
     return FormData.fromMap({

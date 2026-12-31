@@ -5,7 +5,6 @@ import 'package:dio/dio.dart';
 import 'package:photobooth_sleepy/core/network/api_client.dart';
 import 'package:photobooth_sleepy/core/storage/secure_token_storage.dart';
 
-/// Penyimpanan token di memori, pengganti secure storage selama test.
 class FakeTokenStorage implements SecureTokenStorage {
   FakeTokenStorage([this.token]);
 
@@ -21,8 +20,6 @@ class FakeTokenStorage implements SecureTokenStorage {
   Future<void> clear() async => token = null;
 }
 
-/// Adapter HTTP palsu: mencatat request terakhir dan menjawab sesuai [respond].
-/// Tidak ada request yang keluar ke server.
 class FakeAdapter implements HttpClientAdapter {
   FakeAdapter(this.respond);
 
@@ -53,7 +50,6 @@ ResponseBody jsonBody(Object? body, [int statusCode = 200]) {
   );
 }
 
-/// ApiClient yang terhubung ke [FakeAdapter], untuk test repository.
 class FakeApi {
   FakeApi({String? token}) : storage = FakeTokenStorage(token) {
     adapter = FakeAdapter((_) => jsonBody(null));
@@ -68,7 +64,6 @@ class FakeApi {
   late final FakeAdapter adapter;
   late final ApiClient client;
 
-  /// Atur jawaban server untuk request berikutnya.
   void reply(Object? body, [int statusCode = 200]) {
     adapter.respond = (_) => jsonBody(body, statusCode);
   }

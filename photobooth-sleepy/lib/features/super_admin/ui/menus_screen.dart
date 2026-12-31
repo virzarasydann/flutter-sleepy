@@ -112,7 +112,6 @@ class _MenusScreenState extends ConsumerState<MenusScreen> {
   }
 
   Future<void> _openForm(List<MenuItem> menus, List<RoleItem> roles, {MenuItem? menu}) async {
-    // Setelah menu tersimpan tapi role gagal, form lanjut sebagai edit menu itu.
     String? savedId = menu?.id;
     var path = menu?.path ?? '/member';
     var icon = menuIconOptions.containsKey(menu?.icon) ? menu!.icon : 'menu';

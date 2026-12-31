@@ -30,8 +30,6 @@ import '../../shared/widgets/app_shell.dart';
 import '../auth/role.dart';
 import 'route_paths.dart';
 
-/// Aturan akses satu area, meniru meta `guestOnly`, `requiresAuth`, dan `roles` di router web.
-/// Ini hanya untuk tampilan; keamanan sebenarnya tetap di guard backend.
 class RouteAccess {
   const RouteAccess({
     this.guestOnly = false,
@@ -44,11 +42,9 @@ class RouteAccess {
   final bool guestOnly;
   final bool requiresAuth;
 
-  /// Kosong berarti semua role yang lolos [requiresAuth] boleh masuk.
   final Set<Role> roles;
 }
 
-// Aturan berlaku untuk path itu dan semua path di bawahnya.
 const _accessRules = <String, RouteAccess>{
   RoutePaths.login: RouteAccess(guestOnly: true),
   RoutePaths.register: RouteAccess(guestOnly: true),
@@ -66,11 +62,9 @@ RouteAccess accessFor(String path) {
 
 const _expiredLogin = '${RoutePaths.login}?pesan=sesi-berakhir';
 
-/// Mengembalikan lokasi tujuan redirect, atau null bila boleh lanjut.
 String? guardRedirect(SessionState session, Uri uri) {
   final path = uri.path;
 
-  // Selama token diperiksa, tahan di splash dan ingat tujuan awal (misal deep link).
   if (session.isRestoring) {
     if (path == RoutePaths.splash) return null;
     return Uri(path: RoutePaths.splash, queryParameters: {'from': uri.toString()}).toString();
@@ -78,7 +72,6 @@ String? guardRedirect(SessionState session, Uri uri) {
   if (path == RoutePaths.splash) {
     if (session.expired) return _expiredLogin;
     final from = uri.queryParameters['from'];
-    // Membuka aplikasi tanpa tujuan khusus langsung ke home role.
     final noTarget = from == null || from.isEmpty || from == RoutePaths.home || from.startsWith(RoutePaths.splash);
     return noTarget ? session.role.homePath : from;
   }
@@ -91,8 +84,6 @@ String? guardRedirect(SessionState session, Uri uri) {
   return null;
 }
 
-/// Membuat router. [session] adalah sesi aktif; setiap kali berubah (login, logout,
-/// sesi berakhir, pemulihan selesai) guard dijalankan ulang untuk halaman yang terbuka.
 GoRouter createAppRouter({
   required ValueListenable<SessionState> session,
   String initialLocation = RoutePaths.home,
@@ -118,7 +109,6 @@ GoRouter createAppRouter({
             path: RoutePaths.templates,
             builder: (context, state) => const TemplateCatalogScreen(),
             routes: [
-              // Anak route katalog supaya tombol kembali di pratinjau kembali ke katalog.
               GoRoute(
                 path: ':id',
                 builder: (context, state) => TemplatePreviewScreen(
@@ -142,7 +132,6 @@ GoRouter createAppRouter({
             builder: (context, state) {
               final id = state.uri.queryParameters['template'];
               return EditorScreen(
-                // Template lain berarti editor baru, bukan state editor sebelumnya.
                 key: ValueKey(id),
                 templateId: id,
                 initial: switch (state.extra) {
@@ -153,12 +142,10 @@ GoRouter createAppRouter({
             },
           ),
           GoRoute(path: RoutePaths.myTemplates, builder: (context, state) => const MyTemplatesScreen()),
-          // Deep link dari QR web: https://prithalize.my.id/hasil/<token>.
           GoRoute(
             path: RoutePaths.sharedResult,
             builder: (context, state) => SharedResultScreen(token: state.pathParameters['token']!),
           ),
-          // Layar pengelolaan adalah anak beranda Super Admin, jadi tombol kembali ke beranda itu.
           GoRoute(
             path: RoutePaths.superAdmin,
             builder: (context, state) => const SuperAdminHomeScreen(),
@@ -181,11 +168,9 @@ GoRouter createAppRouter({
   );
 }
 
-// '/super-admin/users' -> 'users'
 String _child(String path) => path.substring(RoutePaths.superAdmin.length + 1);
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  // Jembatan Riverpod ke go_router: router mendengarkan ValueNotifier ini.
   final session = ValueNotifier(ref.read(sessionProvider));
   ref.listen(sessionProvider, (previous, next) => session.value = next);
 

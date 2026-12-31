@@ -60,7 +60,6 @@ void main() {
     session = session.retake(2);
     expect(session.retakeSlotIndex, 2);
     expect(session.activeSlot?.slotIndex, 2);
-    // Foto lama tetap ada sampai diganti.
     expect(session.photoFor(2), photo(2));
 
     session = session.capture(photo(9));

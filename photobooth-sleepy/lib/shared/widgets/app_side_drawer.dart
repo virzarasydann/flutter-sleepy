@@ -17,7 +17,6 @@ import 'menu_badge.dart';
 import 'round_icon_button.dart';
 import 'skeleton_box.dart';
 
-/// Menu untuk role user login dari `GET /menus/me`. Guest tidak memuat menu.
 final myMenusProvider = FutureProvider<List<MenuItem>>((ref) async {
   final session = ref.watch(sessionProvider);
   if (!session.isLoggedIn) return const [];
@@ -30,7 +29,6 @@ const _sectionLabels = {
   MenuSection.superadmin: 'Super Admin',
 };
 
-/// Header area login mobile, 48 px (AuthenticatedRoleLayout.vue:7-35, Bab 2.15).
 class AuthTopBar extends ConsumerWidget {
   const AuthTopBar({super.key, required this.location});
 
@@ -38,7 +36,6 @@ class AuthTopBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Web menampilkan tombol suara hanya di halaman photobooth member/admin.
     final showSound = location == RoutePaths.photobooth;
     final soundOn = ref.watch(soundEnabledProvider);
     return DecoratedBox(
@@ -87,8 +84,6 @@ class AuthTopBar extends ConsumerWidget {
   }
 }
 
-/// Membuka sidebar area login sebagai drawer (SideBar.vue, Bab 2.16).
-/// Scrim hitam 50% + blur 4 px muncul dan hilang langsung; panel geser 300 ms.
 Future<void> showAppSideDrawer(BuildContext context, {required String location}) {
   final router = GoRouter.of(context);
   return showGeneralDialog<void>(
@@ -119,7 +114,6 @@ Future<void> showAppSideDrawer(BuildContext context, {required String location})
               animation.status == AnimationStatus.dismissed;
           return Stack(
             children: [
-              // Ketukan diteruskan ke barrier di bawahnya untuk menutup drawer.
               if (!closing)
                 IgnorePointer(
                   child: BackdropFilter(
@@ -176,7 +170,6 @@ class _AppSideDrawer extends ConsumerWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // Logo sidebar web adalah tautan ke beranda.
                         Flexible(
                           child: Semantics(
                             link: true,
@@ -208,7 +201,6 @@ class _AppSideDrawer extends ConsumerWidget {
                     decoration: const BoxDecoration(
                       border: Border(top: BorderSide(color: AppColors.line)),
                     ),
-                    // Kartu "Bantuan" web disembunyikan: ChatWidget tidak diporting (keputusan 10).
                     child: _ProfileCard(onClose: onClose, afterLogout: afterLogout),
                   ),
                 ],
@@ -291,7 +283,6 @@ class _DrawerMenu extends ConsumerWidget {
     );
   }
 
-  /// Route item yang paling cocok dengan lokasi sekarang (path terpanjang yang cocok).
   static String? _bestMatch(List<NavItem> items, String location) {
     String? best;
     for (final item in items) {
@@ -356,7 +347,6 @@ class _DrawerItem extends StatelessWidget {
   }
 }
 
-/// Kotak error menu dengan tombol "Coba lagi" (SideBar.vue:113-131).
 class _MenuError extends StatelessWidget {
   const _MenuError({required this.message, required this.onRetry});
 
@@ -400,7 +390,6 @@ class _MenuError extends StatelessWidget {
   }
 }
 
-/// Kartu profil di bawah drawer: avatar inisial, nama, role, tombol keluar.
 class _ProfileCard extends ConsumerWidget {
   const _ProfileCard({required this.onClose, required this.afterLogout});
 
@@ -412,7 +401,6 @@ class _ProfileCard extends ConsumerWidget {
     final session = ref.watch(sessionProvider);
     final rawName = session.user?.name.trim() ?? '';
     final name = rawName.isEmpty ? 'Pengguna' : rawName;
-    // Inisial dua kata pertama, sama dengan getInitials() di web.
     final initials = name.split(' ').where((word) => word.isNotEmpty).take(2).map((word) => word[0].toUpperCase()).join();
 
     return Container(
@@ -483,7 +471,6 @@ class _ProfileCard extends ConsumerWidget {
               key: const Key('app-drawer-logout'),
               behavior: HitTestBehavior.opaque,
               onTap: () async {
-                // Drawer ditutup dulu, lalu sesi dihapus dan kembali ke beranda.
                 final session = ref.read(sessionProvider.notifier);
                 onClose();
                 await session.logout();

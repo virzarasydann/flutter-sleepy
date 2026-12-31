@@ -54,7 +54,6 @@ class _RolesScreenState extends ConsumerState<RolesScreen> {
       await _repository.deleteRole(role.id);
       _notice = ('Role "${role.name}" berhasil dihapus.', NoticeVariant.success);
     } catch (error) {
-      // Server menjawab 500 bila role masih dipakai akun; pesan aslinya tidak membantu.
       final inUse = error is ApiException && error.type == ApiErrorType.server;
       _notice = (
         inUse

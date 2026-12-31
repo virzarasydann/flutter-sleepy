@@ -10,7 +10,6 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        // Membuka pengaturan aplikasi ini, dipakai saat izin kamera ditolak.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "id.my.prithalize.photobooth_sleepy/app_settings")
             .setMethodCallHandler { call, result ->
                 if (call.method == "open") {

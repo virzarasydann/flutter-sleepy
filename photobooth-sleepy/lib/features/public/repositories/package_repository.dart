@@ -1,17 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/json_read.dart';
 import '../models/package_item.dart';
+import 'demo_packages.dart';
 
-// GET /package membungkus daftar dalam { message, data }, bukan array langsung.
 class PackageRepository {
   const PackageRepository(this._api);
 
   final ApiClient _api;
 
   Future<List<PackageItem>> list() async {
+    if (AppConfig.demoPaket) return demoPackages;
     final body = await _api.get('/package');
     if (body is! Map || body['data'] is! List) throw ApiException.invalidFormat();
     return readMapList(body['data']).map(PackageItem.fromJson).toList();

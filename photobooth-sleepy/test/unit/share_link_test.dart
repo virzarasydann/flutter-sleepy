@@ -13,7 +13,6 @@ void main() {
     expect(isUuidV4('3F1C2A7E-8B4D-4C1A-9E2F-5A6B7C8D9E01'), isTrue);
     expect(isUuidV4('t1'), isFalse);
     expect(isUuidV4(null), isFalse);
-    // Versi selain 4 ditolak.
     expect(isUuidV4('3f1c2a7e-8b4d-1c1a-9e2f-5a6b7c8d9e01'), isFalse);
   });
 }

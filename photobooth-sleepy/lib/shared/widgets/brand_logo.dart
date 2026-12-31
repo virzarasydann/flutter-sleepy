@@ -4,7 +4,6 @@ import '../../core/theme/app_theme.dart';
 
 enum BrandLogoSize { sm, md }
 
-/// Logo bulat + teks "Sleepy Ruben / Photobooth" (BrandLogo.vue, Bab 2.15).
 class BrandLogo extends StatelessWidget {
   const BrandLogo({super.key, this.size = BrandLogoSize.md});
 
@@ -27,7 +26,6 @@ class BrandLogo extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        // Flexible: di layar sangat sempit teks terpotong, bukan meluap.
         Flexible(
           child: Column(
             mainAxisSize: MainAxisSize.min,

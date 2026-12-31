@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_theme.dart';
 
-/// Tampilan penuh untuk keadaan kosong, gagal, atau info, dengan satu tombol aksi opsional.
 class StatusView extends StatelessWidget {
   const StatusView({
     super.key,
@@ -15,7 +14,6 @@ class StatusView extends StatelessWidget {
     this.isError = false,
   });
 
-  /// Gagal memuat data: pesan dari [ApiException] bila ada, plus tombol "Coba Lagi".
   factory StatusView.error(Object error, {Key? key, VoidCallback? onRetry}) {
     return StatusView(
       key: key,

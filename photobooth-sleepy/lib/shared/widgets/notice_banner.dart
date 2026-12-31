@@ -4,7 +4,6 @@ import '../../core/theme/app_theme.dart';
 
 enum NoticeVariant { success, info, error }
 
-/// Kotak pesan di atas form: sukses, informasi, atau error dari server.
 class NoticeBanner extends StatelessWidget {
   const NoticeBanner({super.key, required this.message, this.variant = NoticeVariant.info});
 

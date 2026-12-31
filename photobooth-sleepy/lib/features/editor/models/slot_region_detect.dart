@@ -159,7 +159,6 @@ class SlotDetectionImage {
         interpolation: img.Interpolation.linear,
       );
     }
-    // Jangan isi parameter alpha di convert(), agar lubang transparan asli tidak tertimpa.
     final rgba = image.convert(format: img.Format.uint8, numChannels: 4);
     return SlotDetectionImage(
       pixels: rgba.getBytes(order: img.ChannelOrder.rgba),

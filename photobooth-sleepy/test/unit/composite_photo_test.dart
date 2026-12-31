@@ -11,7 +11,6 @@ const blue = (0, 0, 255);
 const green = (0, 255, 0);
 const white = (255, 255, 255);
 
-/// Gambar PNG warna polos, opsional dengan lubang transparan.
 Uint8List solidPng(int width, int height, (int, int, int) color, {Rectangle<int>? hole}) {
   final image = img.Image(width: width, height: height, numChannels: 4);
   img.fill(image, color: img.ColorRgba8(color.$1, color.$2, color.$3, 255));
@@ -23,7 +22,6 @@ Uint8List solidPng(int width, int height, (int, int, int) color, {Rectangle<int>
       x2: hole.left + hole.width - 1,
       y2: hole.top + hole.height - 1,
       color: img.ColorRgba8(0, 0, 0, 0),
-      // Tanpa ini warna transparan tidak menimpa apa pun.
       alphaBlend: false,
     );
   }
@@ -38,7 +36,6 @@ SlotConfig circle(int index, double x, double y, double w, double h) =>
 
 img.Image decode(Uint8List bytes) => img.decodeImage(bytes)!;
 
-/// Warna RGB dan alpha satu piksel.
 (int, int, int, int) pixel(img.Image image, int x, int y) {
   final p = image.getPixel(x, y);
   return (p.r.toInt(), p.g.toInt(), p.b.toInt(), p.a.toInt());
@@ -104,7 +101,6 @@ void main() {
   });
 
   test('template isOverlay menggambar background di atas foto', () {
-    // Background tanpa lubang menutup foto sepenuhnya.
     final covered = decode(composeTemplatePng(
       background: solidPng(40, 60, red),
       slots: [rect(1, 5, 5, 10, 10)],
@@ -113,7 +109,6 @@ void main() {
     ));
     expectColor(covered, 10, 10, red);
 
-    // Foto terlihat lewat lubang transparan.
     final throughHole = decode(composeTemplatePng(
       background: solidPng(40, 60, red, hole: const Rectangle(5, 5, 10, 10)),
       slots: [rect(1, 5, 5, 10, 10)],
@@ -136,8 +131,6 @@ void main() {
   });
 
   test('foto dipotong mode cover, bagian tengah yang dipakai', () {
-    // Foto 30x10: sepertiga kiri dan kanan hitam, tengah putih. Slot persegi
-    // mengambil potongan tengah 10x10, jadi seluruh slot putih.
     final photo = img.Image(width: 30, height: 10, numChannels: 4);
     img.fill(photo, color: img.ColorRgba8(0, 0, 0, 255));
     img.fillRect(photo, x1: 10, y1: 0, x2: 19, y2: 9, color: img.ColorRgba8(255, 255, 255, 255));
@@ -155,7 +148,6 @@ void main() {
   });
 
   test('template overlay melebarkan foto sedikit agar tepi lubang tidak bercelah', () {
-    // Lebar slot 20: tambahan max(2, 1% x 20) = 2 piksel tiap sisi, sama seperti web.
     final transparent = solidPng(40, 60, red, hole: const Rectangle(0, 0, 40, 60));
     final overlay = decode(composeTemplatePng(
       background: transparent,
@@ -200,7 +192,6 @@ void main() {
     final image = img.decodeJpg(jpg)!;
     expect((image.width, image.height), (40, 60));
     final (r, g, b, _) = pixel(image, 20, 55);
-    // JPEG tidak persis, cukup mendekati putih.
     expect(r > 230 && g > 230 && b > 230, isTrue, reason: 'area transparan menjadi putih');
   });
 }

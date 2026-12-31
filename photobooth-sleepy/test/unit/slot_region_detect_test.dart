@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:photobooth_sleepy/features/editor/models/slot_region_detect.dart';
 
-/// Gambar RGBA buatan di memori. Seluruhnya [fill], lalu kotak-kotak di [boxes] diwarnai.
 Uint8List canvas(
   int width,
   int height, {
@@ -104,7 +103,6 @@ void main() {
 
       expect(detectSlotRegion(pixels, 100, 80, 12, 12).failure, SlotDetectFailure.tooSmall);
       expect(detectSlotRegion(pixels, 100, 80, 45, 12).failure, SlotDetectFailure.tooSmall);
-      // Tepat 8x8 masih diterima.
       expect(detectSlotRegion(pixels, 100, 80, 12, 52).rect?.width, 8);
     });
 
@@ -163,7 +161,6 @@ void main() {
       expect(image.height, 512);
 
       final rect = image.detect(500, 300).rect!;
-      // Tepi kotak bisa bergeser satu piksel kecil karena interpolasi saat diperkecil.
       expect(rect.x, closeTo(200, 2));
       expect(rect.y, closeTo(100, 2));
       expect(rect.width, closeTo(600, 4));
@@ -190,7 +187,6 @@ void main() {
 
       final rect = SlotDetectionImage.decode(img.encodeJpg(image, quality: 95)).detect(90, 100).rect!;
 
-      // Kompresi JPG membuat tepi kotak sedikit kabur.
       expect(rect.mode, SlotDetectMode.white);
       expect(rect.x, closeTo(40, 2));
       expect(rect.width, closeTo(100, 4));

@@ -20,6 +20,7 @@ URL server hanya ditulis di `lib/core/config/app_config.dart` dan bisa diganti l
 | ------------------------ | ------------------------------------ | ------------------------------------------ |
 | `API_BASE_URL`           | `https://api-booth.prithalize.my.id` | Base URL API backend                       |
 | `PUBLIC_RESULT_BASE_URL` | `https://prithalize.my.id`           | Domain halaman hasil `/hasil/:token` di QR |
+| `DEMO_PAKET`             | `false`                              | `true` menampilkan data paket contoh       |
 
 Contoh:
 

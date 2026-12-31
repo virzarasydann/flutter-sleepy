@@ -36,7 +36,6 @@ class NetworkThumbnail extends ConsumerWidget {
     );
   }
 
-  // spinner saat loading
   Widget _loading() {
     return const ColoredBox(
       color: AppColors.mint,

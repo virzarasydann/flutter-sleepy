@@ -71,7 +71,6 @@ void main() {
       var state = EditorState.empty(imageWidth: 600, imageHeight: 1800).addDetected(white(40, 50, 520, 400));
       state = state.duplicate(state.slots.single.id);
 
-      // Jarak = max(12, 8 persen tinggi) = 32.
       expect(state.slotConfigs.last, rect(2, 40, 482, 520, 400));
       expect(state.selectedId, state.slots.last.id);
     });
@@ -118,12 +117,10 @@ void main() {
       expect(viewport.scale, 0.25);
       expect(viewport.displaySize, const Size(300, 900));
 
-      // Tap layar (10, 20) = piksel asli (40, 80).
       expect(viewport.toImage(const Offset(10, 20)), const Offset(40, 80));
 
       var state = EditorState.empty(imageWidth: 1200, imageHeight: 3600).addDetected(white(100, 200, 400, 300));
       final id = state.slots.single.id;
-      // Geser 10 x 5 piksel layar = 40 x 20 piksel asli.
       state = state.move(id, viewport.toImageDelta(const Offset(10, 5))).settle(id);
 
       expect(state.slotConfigs.single, rect(1, 140, 220, 400, 300));
