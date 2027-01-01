@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
+import '../../../core/auth/role.dart';
 import '../../../core/utils/provider_retry.dart';
 import '../../auth/ui/session_provider.dart';
 import '../../templates/repositories/templates_repository.dart';
@@ -22,7 +23,9 @@ final editorImageToolsProvider = Provider<EditorImageTools>(
 
 final myTemplatesProvider = FutureProvider.autoDispose<List<PhotoboothTemplate>>((ref) {
   ref.watch(sessionProvider.select((session) => session.user?.id));
-  return ref.watch(templatesRepositoryProvider).list();
+  final superAdmin = ref.watch(sessionProvider.select((session) => session.role == Role.superAdmin));
+  final repository = ref.watch(templatesRepositoryProvider);
+  return superAdmin ? repository.manage() : repository.mine();
 }, retry: noRetry);
 
 final manageTemplatesProvider = FutureProvider.autoDispose<List<PhotoboothTemplate>>((ref) {

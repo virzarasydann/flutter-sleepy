@@ -53,7 +53,7 @@ class _TemplateTile extends ConsumerWidget {
   final PhotoboothTemplate template;
   final bool canManage;
 
-  bool get _canDelete => canManage || template.status == TemplateStatus.draft;
+  bool get _canDelete => template.status == TemplateStatus.draft;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
