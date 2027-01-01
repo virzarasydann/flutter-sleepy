@@ -159,6 +159,14 @@ void main() {
       'PATCH /templates/t1': (templateJson(name: 'Strip Baru', status: 'published'), 200),
       'GET /templates/t1': (templateJson(), 200),
       'GET /templates': (
+        [
+          templateJson(),
+          templateJson(id: 't2', name: 'Strip Terbit', status: 'published', access: 'guest'),
+          templateJson(id: 't3', name: 'Strip Admin Lain', status: 'published', access: 'guest'),
+        ],
+        200,
+      ),
+      'GET /templates/mine': (
         [templateJson(), templateJson(id: 't2', name: 'Strip Terbit', status: 'published', access: 'guest')],
         200,
       ),
@@ -332,9 +340,10 @@ void main() {
   testWidgets('Template Saya: buka editor dari daftar tanpa memuat ulang, hapus hanya untuk draft', (tester) async {
     await pumpApp(tester);
     await open(tester, '/editor/templates');
-    expect(sent('GET', '/templates'), hasLength(1));
+    expect(sent('GET', '/templates/mine'), hasLength(1));
     expect(find.text('Strip Lama'), findsOneWidget);
     expect(find.text('Strip Terbit'), findsOneWidget);
+    expect(find.text('Strip Admin Lain'), findsNothing);
 
     await tap(tester, find.byKey(const Key('template-menu-t2')));
     expect(find.text('Hapus'), findsNothing);
@@ -347,7 +356,7 @@ void main() {
     await tap(tester, find.widgetWithText(FilledButton, 'Hapus'));
     expect(sent('DELETE', '/templates/t1'), hasLength(1));
     expect(find.text('Template "Strip Lama" berhasil dihapus.'), findsOneWidget);
-    expect(sent('GET', '/templates'), hasLength(2));
+    expect(sent('GET', '/templates/mine'), hasLength(2));
 
     await tap(tester, find.text('Strip Terbit'));
     expect(find.text('Edit Template'), findsOneWidget);
@@ -362,13 +371,36 @@ void main() {
     expect(sent('GET', '/templates/manage'), hasLength(1));
 
     await tap(tester, find.byKey(const Key('template-menu-t2')));
-    expect(find.text('Hapus'), findsOneWidget);
+    expect(find.text('Hapus'), findsNothing);
     await tap(tester, find.text('Jadikan Disabled'));
 
     final fields = fieldsOf(sent('PATCH', '/templates/t2').single);
     expect(fields, {'status': 'disabled'});
     expect(find.text('Status template "Strip Terbit" diubah menjadi disabled.'), findsOneWidget);
     expect(sent('GET', '/templates/manage'), hasLength(2));
+  });
+
+  testWidgets('Kelola Template: Super Admin mem-publish dan boleh menghapus draft milik Admin', (tester) async {
+    final draftAdmin = {...templateJson(), 'ownerId': 'admin-1'};
+    routes['GET /templates/manage'] = ([draftAdmin], 200);
+    routes['PATCH /templates/t1'] = ({...draftAdmin, 'status': 'published'}, 200);
+    await pumpApp(tester, role: 'Super Admin');
+    await open(tester, '/super-admin/templates');
+
+    await tap(tester, find.byKey(const Key('template-menu-t1')));
+    expect(find.text('Hapus'), findsOneWidget);
+    await tap(tester, find.text('Jadikan Published'));
+
+    expect(fieldsOf(sent('PATCH', '/templates/t1').single), {'status': 'published'});
+    expect(find.text('Status template "Strip Lama" diubah menjadi published.'), findsOneWidget);
+  });
+
+  testWidgets('Template Saya: Super Admin memuat semua template', (tester) async {
+    await pumpApp(tester, role: 'Super Admin');
+    await open(tester, '/editor/templates');
+
+    expect(sent('GET', '/templates/manage'), hasLength(1));
+    expect(sent('GET', '/templates/mine'), isEmpty);
   });
 
   testWidgets('User biasa tidak bisa membuka editor', (tester) async {
